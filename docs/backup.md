@@ -159,7 +159,7 @@ ssh k3s-master sudo systemctl start restic-backup      # run the local one now
 Last tested 2026-11-28 from B2 into a scratch directory on k3s-master: ActualBudget and Immich's
 newest DB dump came back identical to live (sha256, SQLite `integrity_check`, row counts), in
 about 20 seconds. The dump was not loaded into a PostgreSQL, since k3s-master has none, and
-`host-state/` was not yet in a B2 snapshot ([TODO](TODO.md#backups)).
+`host-state/` was not yet in a B2 snapshot ([TODO](TODO.md#by-hand)).
 
 ```bash
 # On k3s-master. Restore into a scratch dir first, then move into place.
@@ -176,8 +176,8 @@ For ActualBudget, take its SQLite files from `/srv/data/host-state/actualbudget`
 snapshot and copy them over the restored live ones before starting the app. Copy them as the
 directory's owner, and leave out the live files' `-wal` and `-shm`.
 
-For Hermes, stop its two user units, restore `/srv/data/host-state/hermes` into `~/.hermes` as
-`yuandrk`, reinstall the code if `hermes-agent/` is gone, and start the units.
+For Hermes, stop `hermes-gateway.service`, restore `/srv/data/host-state/hermes` into `~/.hermes` as
+`yuandrk`, reinstall the code if `hermes-agent/` is gone, and start it again.
 
 The k3s datastore is restored only when rebuilding k3s-master
 ([runbook](runbooks/rebuild-k3s-master.md#4-k3s-server)).

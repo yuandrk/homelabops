@@ -41,7 +41,6 @@ its default route. Nothing is NATed between the two.
 | k3s-master | 2049 | NFS, Immich library export to `10.10.0.5` only | wired LAN |
 | k3s-master | 139, 445 | Samba, bound to `10.10.0.1` | wired LAN, tailnet |
 | k3s-master | 22000 | Syncthing | LAN, tailnet |
-| k3s-master | 9119 | Hermes dashboard, a host process, no longer published ([TODO](TODO.md#cleanup)) | LAN, tailnet |
 | k3s-worker3 | 5432 | PostgreSQL, native. `pg_hba.conf` admits only the wired LAN and the pod network | LAN and pods |
 | any node | 30283 | Immich NodePort, for the mobile app on the LAN | LAN |
 
