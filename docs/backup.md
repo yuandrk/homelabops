@@ -156,6 +156,11 @@ ssh k3s-master sudo systemctl start restic-backup      # run the local one now
 
 ### Restore
 
+Last tested 2026-11-28 from B2 into a scratch directory on k3s-master: ActualBudget and Immich's
+newest DB dump came back identical to live (sha256, SQLite `integrity_check`, row counts), in
+about 20 seconds. The dump was not loaded into a PostgreSQL, since k3s-master has none, and
+`host-state/` was not yet in a B2 snapshot ([TODO](TODO.md#backups)).
+
 ```bash
 # On k3s-master. Restore into a scratch dir first, then move into place.
 sudo bash -c 'set -a; . /etc/restic/restic.env

@@ -24,6 +24,14 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
       a record of its own now ends in a Cloudflare 522
       ([network-architecture.md](network-architecture.md#split-horizon-without-a-dns-server))
 
+## Backups
+
+- [ ] After the B2 run of 2026-11-29, restore `/srv/data/host-state/actualbudget` from B2 and
+      check it the same way as the 2026-11-28 test ([backup.md](backup.md#restore)). Load an
+      Immich dump into a throwaway PostgreSQL once, on a machine that has one
+- [ ] Nothing under `/srv/data/actualbudget` has changed since the 2026-10-28 migration and the
+      newest transaction is from September. Check in the app that it still writes there
+
 ## Resources
 
 - [ ] k3s-worker3 memory overcommit: the Immich server limit is 8Gi, consider 6Gi
