@@ -9,7 +9,7 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
 
 ## By hand
 
-Steps that need Юра's own accounts, or a person watching the result.
+Steps that need the owner's own accounts, or a person watching the result.
 
 - [ ] GitHub: delete the stale branches `feat/postgres-in-cluster` (never merged, so `main`
       can't bring it back), `claude/vibrant-carson-ti3qqv` and `remove-headlamp` on the
