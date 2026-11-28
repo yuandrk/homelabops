@@ -27,7 +27,7 @@ Two rules came out of it:
 |------|------------------------|------------------------|
 | Immich library: originals, uploads, Immich's own nightly DB dumps (`backups/`), thumbs, encoded video | `/srv/data/immich` | NFS. `immich-server` stays on k3s-worker3 for the Intel iGPU. Static PV `immich-library-master` in [apps/immich/base/pv.yaml](../apps/immich/base/pv.yaml) |
 | ActualBudget (SQLite) | `/srv/data/actualbudget` | hostPath, Deployment pinned to k3s-master |
-| n8n, Kite | `/var/lib/rancher/k3s/storage/pvc-*` | local-path PVCs |
+| Kite | `/var/lib/rancher/k3s/storage/pvc-*` | local-path PVCs |
 | Database dumps taken by hand: before an upgrade that migrates a DB, or after an app is stopped (`pg_dump -Fc`, `mysqldump`) | `/srv/data/db-dumps/<app>/` (root, 0700) | Not mounted |
 | Consistent copies of live state, rewritten before each backup run: ActualBudget's SQLite files, the k3s datastore and join token, Hermes' home | `/srv/data/host-state/` (root, 0700) | Not mounted ([below](#consistent-copies)) |
 
@@ -44,16 +44,13 @@ The NFS export is host config outside git:
 ## Not in the backup
 
 - The PostgreSQL on k3s-worker3. Immich's database is covered by Immich's own dumps in
-  `library/backups`; n8n's only by the dumps taken by hand, in `/srv/data/db-dumps`. n8n is
-  scaled to zero, so the last one, taken after it stopped, is complete.
+  `library/backups`.
 - The local-path volumes on k3s-worker3: Fleet's MySQL, Prometheus.
 - Hermes' code, runtimes, caches, logs and its own backups under `~/.hermes`, which a reinstall
   or restic's history replace. Its config, keys, memory and kanban are copied
   ([below](#consistent-copies)).
 - Cluster objects: git is the source of truth, apart from what [off-git.md](off-git.md) lists.
   The datastore itself is copied, so a rebuilt master can keep the cluster and its join token.
-
-What to add is in [TODO](TODO.md#backups).
 
 ## The backup
 
