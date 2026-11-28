@@ -4,7 +4,8 @@ All open work and everything nobody has recorded yet, in one place. The other do
 things are; where one of them mentions a gap, it links here. Delete an item in the commit that
 closes it.
 
-Last reviewed 2026-10-11, against the [inventory](runbooks/inventory.md) of the same day.
+Last reviewed 2026-11-28 against the repository. The machines were last checked in the
+[inventory](runbooks/inventory.md) of 2026-10-11.
 
 ## Monitoring
 
@@ -49,7 +50,6 @@ Last reviewed 2026-10-11, against the [inventory](runbooks/inventory.md) of the 
 - [ ] k3s-master: drop the four `oidc-*` entries of `kube-apiserver-arg` in
       `/etc/rancher/k3s/config.yaml` at the next k3s restart, an upgrade for instance. They
       served only Headlamp
-- [ ] The Terraform workflows still watch `terraform/modules/**`, which no longer exists
 - [ ] GitHub: delete the `CLAUDE_CODE_OAUTH_TOKEN` secret, unused since `9aa8bbb` removed the
       Claude workflows, and the webhook to the removed n8n
 - [ ] n8n leftovers: on k3s-worker3, `DROP DATABASE` and `DROP ROLE` for `n8n` in PostgreSQL;
