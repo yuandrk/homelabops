@@ -12,8 +12,8 @@ change would make a future reader ask "why on earth…?".
   The `homelab` environment has no required reviewers, so it is not a gate either. The one-time
   stacks were applied from a laptop ([terraform-guide.md](terraform-guide.md)).
 - **Hermes runs outside k3s**, as user units on k3s-master, because the agent's control channel
-  must work when the cluster does not. Its dashboard's public path still dies with the cluster
-  ([hermes-dashboard.md](hermes-dashboard.md)).
+  must work when the cluster does not. Its dashboard is no longer published
+  ([removed apps](#removed-apps)).
 
 ## Log
 
@@ -114,13 +114,16 @@ read-only, so a login change is a reviewed commit, not a click nobody can trace.
 
 ### 2026-08-22 · Hermes dashboard on Okta as a public client, without a fallback
 
+Superseded: Okta retired the app on 2026-10-18 and the public hostname went on 2026-11-28
+([removed apps](#removed-apps)). Kept for the reasoning.
+
 - **Public client with PKCE.** Given a client secret, Hermes sends HTTP Basic credentials and
   `client_id` in the body, which Okta rejects with a 401. Okta cannot turn a Web app into a
   Native one, so the app was recreated as Native.
 - **`basic_auth` was removed** once SSO worked, because the dashboard is on the internet. If
   Okta is down, the way in is SSH.
 - **Cost:** assignment to `Andriuk corp` is the only gate to the agent's control channel.
-- `f1ac2b6`, `5fb7c00`, `b5a658e`, [hermes-dashboard.md](hermes-dashboard.md)
+- `f1ac2b6`, `5fb7c00`, `b5a658e`
 
 ### 2026-08-17 · The hostname decides who can reach an app
 
@@ -216,6 +219,7 @@ of this login.
 
 | Date | App | Why | Left behind |
 |------|-----|-----|-------------|
+| 2026-11-28 | Hermes dashboard (`hermes.yuandrk.net`) | Not used; its Okta app was deleted in okta-gitops on 2026-10-18, which left a public hostname with no working login. The agent itself stays | the host unit `hermes-dashboard.service`, its `proxy.conf` drop-in and `dashboard.oauth` in `~/.hermes/config.yaml`, vault item `hermes-dashboard-oidc` ([TODO](TODO.md#cleanup)). The routing it needed (selector-less Service, `X-Forwarded-Proto` middleware) is in git history before this removal |
 | 2026-11-28 | n8n | Scaled to zero since 2026-10-17 and not missed; its traffic was mostly the n8n MCP connector listing its tools | the final `pg_dump` in `/srv/data/db-dumps/n8n/`, kept on purpose; until cleaned up, its database and role on k3s-worker3, vault item `n8n-credentials`, the GitHub webhook ([TODO](TODO.md#cleanup)) |
 | 2026-10-17 | qBittorrent | Not wanted; 0 web UI requests in 14 days | nothing (its 19 GB of downloads in `/srv/media` were deleted the same day) |
 | 2026-10-11 | Headlamp | Not used; Kite covers the Kubernetes UI | the API server's OIDC flags on k3s-master, vault items `headlamp-oidc-okta` and `headlamp-token` ([TODO](TODO.md#cleanup)) |
