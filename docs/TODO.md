@@ -50,6 +50,10 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
 - [ ] k3s-master: drop the four `oidc-*` entries of `kube-apiserver-arg` in
       `/etc/rancher/k3s/config.yaml` at the next k3s restart, an upgrade for instance. They
       served only Headlamp
+- [ ] k3s-master: the Hermes dashboard is no longer published and has no working login. Stop
+      and disable `hermes-dashboard.service`, delete its `proxy.conf` drop-in and the
+      `dashboard.oauth` block in `~/.hermes/config.yaml`, then the vault item
+      `hermes-dashboard-oidc` ([removed apps](decisions.md#removed-apps))
 - [ ] GitHub: delete the `CLAUDE_CODE_OAUTH_TOKEN` secret, unused since `9aa8bbb` removed the
       Claude workflows, and the webhook to the removed n8n
 - [ ] n8n leftovers: on k3s-worker3, `DROP DATABASE` and `DROP ROLE` for `n8n` in PostgreSQL;
@@ -69,6 +73,5 @@ and [off-git.md](off-git.md) marks where each belongs with **Not recorded**.
 - The Tailscale ACL: who can reach `10.10.0.0/24`
 - Where the `aws-oidc` Terraform state and its `terraform.tfvars` live
 - Where the proxied catch-all `*.yuandrk.net` points
-- What the 1Password items `k3s-sudo` and `legacy-key-yuandrk (from k3s-worker3)` hold, and
-  whether `hermes-dashboard-oidc` is the Hermes dashboard's Okta client
+- What the 1Password items `k3s-sudo` and `legacy-key-yuandrk (from k3s-worker3)` hold
 - Why PostgreSQL on k3s-worker3 is a native install

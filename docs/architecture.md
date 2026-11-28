@@ -60,14 +60,12 @@ flowchart LR
     master --> traefik
     lan(["Home LAN"]) -->|"192.168.1.223<br/>+ Host header"| traefik
     traefik --> apps["Ingress, Service, Pod"]
-    traefik --> hermes["Hermes dashboard<br/>host process on :9119"]
 ```
 
 The tunnel forwards to in-cluster Service names, so no node address or NodePort appears in its
 config. The `*.home` names resolve anywhere but connect only from the tailnet. The home LAN
 reaches any app by IP and `Host` header, so the hostname split controls names and routing, not
 permissions ([network-architecture.md](network-architecture.md#split-horizon-without-a-dns-server)).
-The Hermes dashboard is the exception to "everything is a pod" ([hermes-dashboard.md](hermes-dashboard.md)).
 
 ## How changes get in
 

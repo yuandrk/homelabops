@@ -160,8 +160,7 @@ flux resume kustomization apps          # scales the app back up
   (`apt install sqlite3 rsync`), and run one backup by hand.
 - **Hermes.** Reinstall it, then restore its home from `/srv/data/host-state/hermes`
   into `~/.hermes` as `yuandrk` ([backup.md](../backup.md#restore)). Regenerate
-  `kube-sandbox.conf` with `infrastructure/hermes-sandbox/make-kubeconfig.sh`, recreate the
-  `proxy.conf` drop-in from [hermes-dashboard.md](../hermes-dashboard.md), and run
+  `kube-sandbox.conf` with `infrastructure/hermes-sandbox/make-kubeconfig.sh`, and run
   `loginctl enable-linger yuandrk` so that its user units start without a login.
 - **Samba and Syncthing** ran here too. Their configuration is not recorded
   ([off-git.md](../off-git.md#k3s-master)).

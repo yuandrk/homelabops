@@ -159,7 +159,7 @@ O1 … O8: an answer, or "Needs Yurii".
 
 ### Questions outside the hosts
 
-- **O1 Okta.** For each app (Kite, Hermes Dashboard and any other): its type (Web, Native or
+- **O1 Okta.** For each app (Kite, Fleet and any other): its type (Web, Native or
   SPA), client authentication, grant types, redirect URIs, and the users or groups assigned to
   it. Who is in `IT` and `Andriuk corp`. Which sign-on and app policies require MFA.
 - **O2 Cloudflare.** DNS records in `yuandrk.net` that Terraform does not manage, the
