@@ -219,8 +219,8 @@ of this login.
 
 | Date | App | Why | Left behind |
 |------|-----|-----|-------------|
-| 2026-11-28 | Hermes dashboard (`hermes.yuandrk.net`) | Not used; its Okta app was deleted in okta-gitops on 2026-10-18, which left a public hostname with no working login. The agent itself stays | the host unit `hermes-dashboard.service`, its `proxy.conf` drop-in and `dashboard.oauth` in `~/.hermes/config.yaml`, vault item `hermes-dashboard-oidc` ([TODO](TODO.md#cleanup)). The routing it needed (selector-less Service, `X-Forwarded-Proto` middleware) is in git history before this removal |
-| 2026-11-28 | n8n | Scaled to zero since 2026-10-17 and not missed; its traffic was mostly the n8n MCP connector listing its tools | the final `pg_dump` in `/srv/data/db-dumps/n8n/`, kept on purpose; until cleaned up, its database and role on k3s-worker3, vault item `n8n-credentials`, the GitHub webhook ([TODO](TODO.md#cleanup)) |
+| 2026-11-28 | Hermes dashboard (`hermes.yuandrk.net`) | Not used; its Okta app was deleted in okta-gitops on 2026-10-18, which left a public hostname with no working login. The agent itself stays | `dashboard.oauth` in `~/.hermes/config.yaml` ([TODO](TODO.md#cleanup)); the host unit `hermes-dashboard.service` was disabled and the vault item archived. The routing it needed (selector-less Service, `X-Forwarded-Proto` middleware) is in git history before this removal |
+| 2026-11-28 | n8n | Scaled to zero since 2026-10-17 and not missed; its traffic was mostly the n8n MCP connector listing its tools | the final `pg_dump` in `/srv/data/db-dumps/n8n/`, kept on purpose; until cleaned up, the GitHub webhook ([TODO](TODO.md#cleanup)) |
 | 2026-10-17 | qBittorrent | Not wanted; 0 web UI requests in 14 days | nothing (its 19 GB of downloads in `/srv/media` were deleted the same day) |
 | 2026-10-11 | Headlamp | Not used; Kite covers the Kubernetes UI | the API server's OIDC flags on k3s-master, vault items `headlamp-oidc-okta` and `headlamp-token` ([TODO](TODO.md#cleanup)) |
 | 2026-08-08 | Glance | Dashboard on NodePort 30081, not wanted after a week | nothing (its vault item was gone by 2026-10-11) |

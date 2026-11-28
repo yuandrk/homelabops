@@ -31,11 +31,6 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
 
 ## Cleanup
 
-- [ ] k3s-master: delete the inactive `k3s-agent.service`, which carries k3s-worker3's flags, and
-      its `k3s-agent.service.env`, which holds a join token (both in `/etc/systemd/system/`)
-- [ ] k3s-master keeps `/root/k3s-backup-pre-1.34`, a copy of the server state (join token
-      included) from before the 2026-08-01 upgrade, and the workers keep the old binaries as
-      `/root/k3s-v1.33.*.bin`. Delete them once a rollback to 1.33 is off the table
 - [ ] k3s-worker3: remove `tailscaled` (installed, running, logged out), `sops`, `flux`, `gh`,
       and the kubeconfig in `~/.kube/` whose credentials the API server rejects
 - [ ] Every node: drop the per-link DNS server `10.10.0.1` from the wired link in netplan.
@@ -43,21 +38,16 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
 - [ ] SOPS leftovers: `.sops.yaml`, the `sops -d` permission and age-key read denies in
       `.claude/settings.json`, and `.claude/hooks/guard-secrets.sh`, which should flag committed
       plaintext `kind: Secret` instead
-- [ ] Delete the vault items whose consumer is gone: `pgadmin-credentials`,
-      `postgres-credentials` (for the PostgreSQL that ran on k3s-worker1),
-      `stirling-pdf-credentials`, `mcp-slack-bot-credentials`, `headlamp-oidc-authentik`,
-      `headlamp-oidc-okta` and `headlamp-token`, and Headlamp's Okta app if one exists
 - [ ] k3s-master: drop the four `oidc-*` entries of `kube-apiserver-arg` in
       `/etc/rancher/k3s/config.yaml` at the next k3s restart, an upgrade for instance. They
       served only Headlamp
-- [ ] k3s-master: the Hermes dashboard is no longer published and has no working login. Stop
-      and disable `hermes-dashboard.service`, delete its `proxy.conf` drop-in and the
-      `dashboard.oauth` block in `~/.hermes/config.yaml`, then the vault item
-      `hermes-dashboard-oidc` ([removed apps](decisions.md#removed-apps))
+- [ ] k3s-master: delete the `dashboard.oauth` block of the removed Hermes dashboard from
+      `~/.hermes/config.yaml`, and the older `config.yaml.bak-2026*` copies, which likely hold
+      its client data. On 2026-11-28 the gateway exited about 20 s after a restart without the
+      block, for no logged reason, so the change was rolled back; try again and watch it
+      ([removed apps](decisions.md#removed-apps))
 - [ ] GitHub: delete the `CLAUDE_CODE_OAUTH_TOKEN` secret, unused since `9aa8bbb` removed the
       Claude workflows, and the webhook to the removed n8n
-- [ ] n8n leftovers: on k3s-worker3, `DROP DATABASE` and `DROP ROLE` for `n8n` in PostgreSQL;
-      the vault item `n8n-credentials`
 
 ## Unknowns
 
