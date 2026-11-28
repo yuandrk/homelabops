@@ -70,8 +70,7 @@ Next to a few items unrelated to the homelab, the vault holds:
   hold is not recorded ([TODO](TODO.md#unknowns)).
 
 Hermes' sandbox kubeconfig is in no item: regenerate it
-([hermes-sandbox.md](hermes-sandbox.md#access)). Items whose consumer is gone are listed for
-deletion in [TODO](TODO.md#cleanup).
+([hermes-sandbox.md](hermes-sandbox.md#access)).
 
 ## Adding a secret
 

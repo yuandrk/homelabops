@@ -7,6 +7,34 @@ closes it.
 Last reviewed 2026-11-28 against the repository. The machines were last checked in the
 [inventory](runbooks/inventory.md) of 2026-10-11.
 
+## By hand
+
+Steps that need Юра's own accounts, or a person watching the result.
+
+- [ ] GitHub: delete the stale branches `feat/postgres-in-cluster` (never merged, so `main`
+      can't bring it back), `claude/vibrant-carson-ti3qqv` and `remove-headlamp` on the
+      [branches page](https://github.com/yuandrk/homelabops/branches), or
+      `git push origin --delete feat/postgres-in-cluster claude/vibrant-carson-ti3qqv remove-headlamp`
+- [ ] GitHub: delete the Actions secret `CLAUDE_CODE_OAUTH_TOKEN`, unused since `9aa8bbb`
+      removed the Claude workflows ([Secrets](https://github.com/yuandrk/homelabops/settings/secrets/actions))
+- [ ] GitHub: delete the webhook to the removed n8n (`/webhook-test/`)
+      ([Webhooks](https://github.com/yuandrk/homelabops/settings/hooks))
+- [ ] Claude: remove the n8n MCP connector, which points at the removed app
+      ([Connectors](https://claude.ai/settings/connectors))
+- [ ] After the B2 run of 2026-11-29 (06:15 UTC), restore `/srv/data/host-state/actualbudget`
+      from B2 and check it the same way as the 2026-11-28 test ([backup.md](backup.md#restore)).
+      Load an Immich dump into a throwaway PostgreSQL once, on a machine that has one
+- [ ] k3s-master: delete the `dashboard.oauth` block of the removed Hermes dashboard from
+      `~/.hermes/config.yaml`, run `systemctl --user restart hermes-gateway`, and watch
+      `journalctl --user -u hermes-gateway -f` for two minutes. On 2026-11-28 the gateway exited
+      about 20 s after such a restart, for no logged reason, so the change was rolled back. A
+      prepared copy without the block is `~/.hermes/config.yaml.no-oauth-2026-11-28`. Then
+      delete it and the older `config.yaml.bak-2026*` copies, which likely hold the client data
+      ([removed apps](decisions.md#removed-apps))
+- [ ] Low priority: nothing under `/srv/data/actualbudget` has changed since the 2026-10-28
+      migration and the newest transaction is from September. Add a transaction in the app,
+      then check on k3s-master that a file there changed: `sudo find /srv/data/actualbudget -mmin -10`
+
 ## Monitoring
 
 - [ ] Watch the host processes (Tailscale, the NFS server, PostgreSQL, Hermes), which
@@ -23,14 +51,6 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
 - [ ] Decide what to do with the hand-made proxied catch-all `*.yuandrk.net`. Every name without
       a record of its own now ends in a Cloudflare 522
       ([network-architecture.md](network-architecture.md#split-horizon-without-a-dns-server))
-
-## Backups
-
-- [ ] After the B2 run of 2026-11-29, restore `/srv/data/host-state/actualbudget` from B2 and
-      check it the same way as the 2026-11-28 test ([backup.md](backup.md#restore)). Load an
-      Immich dump into a throwaway PostgreSQL once, on a machine that has one
-- [ ] Nothing under `/srv/data/actualbudget` has changed since the 2026-10-28 migration and the
-      newest transaction is from September. Check in the app that it still writes there
 
 ## Resources
 
@@ -49,14 +69,6 @@ Last reviewed 2026-11-28 against the repository. The machines were last checked 
 - [ ] k3s-master: drop the four `oidc-*` entries of `kube-apiserver-arg` in
       `/etc/rancher/k3s/config.yaml` at the next k3s restart, an upgrade for instance. They
       served only Headlamp
-- [ ] k3s-master: delete the `dashboard.oauth` block of the removed Hermes dashboard from
-      `~/.hermes/config.yaml`, and the older `config.yaml.bak-2026*` copies, which likely hold
-      its client data. On 2026-11-28 the gateway exited about 20 s after a restart without the
-      block, for no logged reason, so the change was rolled back; try again and watch it
-      ([removed apps](decisions.md#removed-apps))
-- [ ] GitHub: delete the `CLAUDE_CODE_OAUTH_TOKEN` secret, unused since `9aa8bbb` removed the
-      Claude workflows, and the webhook to the removed n8n
-
 ## Unknowns
 
 Nobody has written these down yet. The [inventory](runbooks/inventory.md) collects most of them,
