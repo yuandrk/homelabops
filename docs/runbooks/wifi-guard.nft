@@ -1,5 +1,5 @@
-# /etc/wifi-guard.nft as on k3s-master. On the workers, change the interface (k3s-worker1 wlan0,
-# k3s-worker3 wlp0s20f3) and leave out the Tailscale line.
+# /etc/wifi-guard.nft as on k3s-master. On k3s-worker1, change the interface to
+# wlan0 and leave out the Tailscale line.
 # The home Wi-Fi is not ours: drop every new inbound connection on it, IPv4 and IPv6.
 # Runs before DNAT, so it also covers Traefik's ServiceLB and NodePorts.
 # Own table: never flushes the rules k3s, Tailscale or ufw manage.

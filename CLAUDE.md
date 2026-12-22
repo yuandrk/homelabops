@@ -1,6 +1,6 @@
 # homelabops
 
-A three-node k3s homelab: Flux applies the cluster from `main`, GitHub Actions applies the
+A two-node k3s homelab: Flux applies the cluster from `main`, GitHub Actions applies the
 Cloudflare edge with Terraform, and a few services run on the hosts on purpose. This page is how
 to work here, for agents and people. The repository is public.
 
@@ -9,7 +9,7 @@ to work here, for agents and people. The repository is public.
 ```
 clusters/prod/           Flux entry point; secrets/ holds most OnePasswordItems
 apps/<app>/base/         user-facing apps
-infrastructure/          operator, monitoring, cloudflared, Hermes sandbox
+infrastructure/          operator, monitoring, cloudflared, Hermes' read-only account
 terraform/live/homelab/  cloudflare/ is applied by CI; the other stacks were applied once by hand
 docs/                    the docs below, procedures in docs/runbooks/
 .claude/                 commands (/reconcile, /new-app, /upgrade-app, /cluster-status), agents, hooks
@@ -49,7 +49,7 @@ docs/                    the docs below, procedures in docs/runbooks/
 | work on metrics, logs, alerts or app usage | [monitoring](docs/monitoring.md) |
 | touch data, backups or a restore | [backup](docs/backup.md) |
 | change a host or an external account | [off-git](docs/off-git.md) |
-| work on Hermes | [hermes-sandbox](docs/hermes-sandbox.md) |
+| work on Hermes | [hermes-viewer](docs/hermes-viewer.md) |
 | upgrade k3s, rebuild k3s-master, check the docs against the machines | [runbooks](docs/runbooks/) |
 | look for open work or unknowns | [TODO](docs/TODO.md) |
 

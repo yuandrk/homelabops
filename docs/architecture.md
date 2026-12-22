@@ -1,6 +1,6 @@
 # Architecture
 
-Three nodes, one control plane. Flux applies the cluster from `main`, CI applies the Cloudflare
+Two nodes, one control plane. Flux applies the cluster from `main`, CI applies the Cloudflare
 edge with Terraform, and a few services run on the hosts outside Kubernetes on purpose. This page
 holds what stays true from week to week; for what runs right now, ask the cluster
 (`flux get all -A`, `kubectl get pods -A -o wide`).
@@ -26,13 +26,12 @@ holds what stays true from week to week; for what runs right now, ask the cluste
 
 | Node | Hardware | Network | Role |
 |------|----------|---------|------|
-| `k3s-master` | Intel i3-7100U, 16 GB, 1 TB NVMe (Crucial P3) | `10.10.0.1` wired, `192.168.1.223` Wi-Fi, `100.96.117.64` Tailscale | Control plane, important data under `/srv/data`, NFS server, Tailscale subnet router, restic, Hermes |
-| `k3s-worker3` | Intel i5-8265U, 16 GB, 512 GB NVMe, Intel UHD 620 + NVIDIA MX130 | `10.10.0.5` wired, `192.168.1.246` Wi-Fi | Being retired: only the Hermes sandbox is left. The old native PostgreSQL is stopped |
+| `k3s-master` | Intel i3-7100U, 16 GB, 1 TB NVMe (Crucial P3) | `10.10.0.1` wired, `192.168.1.223` Wi-Fi, `100.96.117.64` Tailscale | Control plane, important data under `/srv/data`, every app, Tailscale subnet router, restic, Hermes |
 | `k3s-worker1` | Raspberry Pi 4, 4 GB, 1 TB USB SSD | `10.10.0.2` wired, `192.168.1.137` Wi-Fi | Disposable: DaemonSets only, plus the local restic repository |
 
 The wired LAN is an unmanaged gigabit switch, and each node reaches the internet over its own
-home Wi-Fi link ([network-architecture.md](network-architecture.md)). There is no k3s-worker2: that
-Raspberry Pi (`10.10.0.4`) was decommissioned in May 2026.
+home Wi-Fi link ([network-architecture.md](network-architecture.md)). There is no k3s-worker2 (`10.10.0.4`,
+decommissioned in May 2026) and no k3s-worker3 (`10.10.0.5`, [December 2026](decisions.md#2026-12-22--k3s-worker3-retired)).
 
 ## What is pinned, and why
 
@@ -43,8 +42,7 @@ pod to the node where the volume was first created. These are pinned on purpose:
 |----------|------|-----|
 | Immich server, machine learning, PostgreSQL, Valkey | k3s-master | The library is a hostPath under `/srv/data`, and the server uses the Intel iGPU for hardware transcoding |
 | Fleet, its MySQL and Valkey | k3s-master | The Fleet image is amd64-only, MySQL sits on a `local-path` volume, and its nightly dump goes to `/srv/data` |
-| Hermes sandbox jobs and services | k3s-worker3 | The only node with real headroom |
-| Prometheus | k3s-master | Its `local-path` volume. Moved from k3s-worker3 in December 2026, with a fresh history |
+| Prometheus | k3s-master | Its `local-path` volume |
 | Grafana, prometheus-operator | amd64 nodes | Memory |
 | Everything except DaemonSets | not k3s-worker1 | Taint `homelab.yuandrk.net/disposable=true:NoSchedule` |
 

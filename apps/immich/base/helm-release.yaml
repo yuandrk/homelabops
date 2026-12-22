@@ -75,8 +75,7 @@ spec:
                   value: "4"
                 - name: IMMICH_WORKERS_MICROSERVICES
                   value: "2"
-                # Overrides DB_HOSTNAME from the secret, which still names the old server on
-                # k3s-worker3 (postgres.yaml).
+                # Overrides DB_HOSTNAME from the secret, which still names the old server.
                 - name: DB_HOSTNAME
                   value: immich-postgres
                 - name: REDIS_HOSTNAME

@@ -2,7 +2,7 @@
 
 # homelabops
 
-**A three-node k3s homelab run like a small production platform.**<br/>
+**A two-node k3s homelab run like a small production platform.**<br/>
 GitOps for the cluster, Terraform in CI for the edge, SSO on the admin plane,
 and a backup design written after a real outage.
 
@@ -33,7 +33,7 @@ flowchart TB
     renovate["Renovate"] -->|"update PRs"| repo["GitHub<br/>main branch"]
     repo -->|"Actions + AWS OIDC<br/>Terraform"| cf
 
-    subgraph cluster["k3s cluster: 3 nodes"]
+    subgraph cluster["k3s cluster: 2 nodes"]
         cfd["cloudflared x2"] --> traefik["Traefik"]
         traefik --> apps["Immich, Fleet,<br/>Grafana, Kite"]
         flux["Flux"] -->|"applies"| apps
@@ -66,10 +66,9 @@ Requests, changes and data each take one path, and the rule for each is written 
   data lives only on the master's NVMe and gets two nightly restic copies, one on the Pi (now a
   tainted, *disposable* node) and one in Backblaze B2. restic runs from the host, so a restore
   never depends on the cluster. [→ backup](docs/backup.md)
-- **A sandbox for an AI agent.** Hermes, an LLM agent on the host, works in a namespace with
-  default-deny networking, PodSecurity, quotas and a scoped kubeconfig. The namespace also fixes
-  a race, found by measurement, in which short-lived Jobs ran unfiltered before kube-router
-  programmed their NetworkPolicy. [→ sandbox](docs/hermes-sandbox.md)
+- **An AI agent that can look but not touch.** Hermes, an LLM agent on the host, runs as its own
+  user and sees the cluster through a read-only account without Secrets.
+  [→ access](docs/hermes-viewer.md)
 - **SSO on the admin plane.** Okta sits in front of Kite (OIDC) and Fleet (SAML), managed with
   Terraform in [okta-gitops](https://github.com/yuandrk/okta-gitops), and each has a written
   break-glass path. [→ access](docs/access.md)
@@ -87,10 +86,10 @@ Requests, changes and data each take one path, and the rule for each is written 
 
 ## Hardware
 
-| | `k3s-master` | `k3s-worker3` | `k3s-worker1` |
-|---|---|---|---|
-| **Hardware** | i3-7100U, 16 GB, 1 TB NVMe | i5-8265U, 16 GB, 512 GB NVMe, Intel iGPU + NVIDIA MX130 | Raspberry Pi 4, 4 GB, 1 TB USB SSD |
-| **Runs** | Control plane, all important data, NFS server, Tailscale router, backups, Immich with hardware transcoding and its PostgreSQL, Fleet, Prometheus, the Hermes agent | The Hermes sandbox. Being retired | DaemonSets and the local backup repository: a *disposable* node |
+| | `k3s-master` | `k3s-worker1` |
+|---|---|---|
+| **Hardware** | i3-7100U, 16 GB, 1 TB NVMe | Raspberry Pi 4, 4 GB, 1 TB USB SSD |
+| **Runs** | Control plane, all important data, Tailscale router, backups, Immich with hardware transcoding and its PostgreSQL, Fleet, Prometheus, the Hermes agent | DaemonSets and the local backup repository: a *disposable* node |
 
 A wired gigabit LAN for cluster traffic, home Wi-Fi for the internet, and Ubuntu 24.04 throughout.
 
@@ -102,7 +101,6 @@ A wired gigabit LAN for cluster traffic, home Wi-Fi for the internet, and Ubuntu
 | [Fleet](https://fleetdm.com) | osquery device management | Internet: `fleet.yuandrk.net` |
 | [Grafana](https://grafana.com) | Metrics dashboards | Internet: `grafana.yuandrk.net` |
 | [Kite](https://github.com/kite-org/kite) | Kubernetes UI, Okta login | Internet: `kite.yuandrk.net` |
-| SearXNG, browserless | Search and headless Chromium for the agent | Inside the cluster only |
 
 **Platform:** Flux, Traefik, cloudflared, the 1Password operator and kube-prometheus-stack in the
 cluster, with restic and Tailscale on the host. Alerts arrive as ntfy pushes and as emails from
@@ -123,7 +121,7 @@ healthchecks.io.
 
 Nothing here pretends to be finished:
 
-- **k3s-master is a single point of failure** for both the control plane and the data. There is
+- **k3s-master is a single point of failure** for the control plane, the data and every app. There is
   a [rebuild runbook](docs/runbooks/rebuild-k3s-master.md), but it has not been rehearsed.
 - The rest is in the [backlog](docs/TODO.md).
 
@@ -132,7 +130,7 @@ Nothing here pretends to be finished:
 ```
 clusters/prod/          Flux entry point: Kustomizations, Flux itself, 1Password items
 apps/                   user-facing apps, one directory per app
-infrastructure/         operator, monitoring, cloudflared, Hermes sandbox
+infrastructure/         operator, monitoring, cloudflared, Hermes' read-only account
 terraform/live/homelab/ Cloudflare (applied by CI), AWS state bucket and OIDC role, Flux bootstrap
 docs/                   architecture, decisions, runbooks, component deep-dives
 CLAUDE.md               how to work here: rules, a map of the docs, traps

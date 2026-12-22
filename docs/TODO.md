@@ -28,12 +28,16 @@ Steps that need the owner's own accounts, or a person watching the result.
       prepared copy without the block is `/home/hermes/.hermes/config.yaml.no-oauth-2026-11-28`. Then
       delete it and the older `config.yaml.bak-2026*` copies, which likely hold the client data
       ([removed apps](decisions.md#removed-apps))
+- [ ] Hermes: its config still names the removed sandbox (`web.backend: searxng` and the
+      `kubernetes-sandbox` MCP server in `/home/hermes/.hermes/config.yaml`). Change it together with
+      the `dashboard.oauth` item above, which needs the same watched restart
+- [ ] 1Password: archive `hermes-sandbox-credentials`, which nothing reads any more
 - [ ] ActualBudget is removed, its data is not: decide on `/srv/data/actualbudget`. When it goes, drop
       the `actualbudget` section of `restic-pre-backup` first, which fails without databases there
 
 ## Monitoring
 
-- [ ] Watch the host processes (Tailscale, the NFS server, PostgreSQL, Hermes), which
+- [ ] Watch the host processes (Tailscale, Hermes), which
       node-exporter sees only as machines: a blackbox probe or a systemd exporter. restic already
       reports to healthchecks.io ([backup.md](backup.md#monitoring))
 
@@ -54,8 +58,6 @@ Steps that need the owner's own accounts, or a person watching the result.
 
 ## Cleanup
 
-- [ ] k3s-worker3: remove `tailscaled` (installed, running, logged out), `sops`, `flux`, `gh`,
-      and the kubeconfig in `~/.kube/` whose credentials the API server rejects
 - [ ] Every node: drop the per-link DNS server `10.10.0.1` from the wired link in netplan.
       Nothing has answered DNS there since Pi-hole was removed
 - [ ] SOPS leftovers: `.sops.yaml`, the `sops -d` permission and age-key read denies in
@@ -71,9 +73,7 @@ and [off-git.md](off-git.md) marks where each belongs with **Not recorded**.
 
 - What `/etc/k3s-resolv.conf` holds on each node (the pods' upstream DNS)
 - What in `/srv/share` on k3s-master (the old Samba share, not backed up) is still needed
-- What `wol-enable.service` and `fix-tailscale-route.service` on k3s-worker3 do
-- k3s-worker3's default UFW policy
-- Whether the BT router reserves `.223`, `.137` and `.246` by DHCP, and whether a UPS protects
+- Whether the BT router reserves `.223` and `.137` by DHCP, and whether a UPS protects
   any node
 - The Tailscale ACL: who can reach `10.10.0.0/24`
 - Where the `aws-oidc` Terraform state and its `terraform.tfvars` live

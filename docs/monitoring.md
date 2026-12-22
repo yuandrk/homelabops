@@ -136,5 +136,5 @@ Cross-check these before deleting anything:
   `container_network_transmit_bytes_total`. A ClusterIP-only
   service never appears in Traefik's numbers: read its logs, e.g.
   `kubectl logs -n apps deploy/<app> | grep -v /health`.
-- **Host processes.** restic, Tailscale, the NFS server, PostgreSQL and Hermes are visible only
+- **Host processes.** restic, Tailscale and Hermes are visible only
   as machines through node-exporter. Their own health is unobserved.

@@ -18,27 +18,25 @@ Every node has both links: cluster traffic on the wire, internet over its own Wi
 its default route. Nothing is NATed between the two.
 
 ```txt
-             Wi-Fi router, 192.168.1.0/24 ── internet
-                  │ Wi-Fi          │ Wi-Fi          │ Wi-Fi
-            [k3s-master]      [k3s-worker1]    [k3s-worker3]
-                .223             .137             .246
-                  │                │                │
- ═════════ wired LAN 10.10.0.0/24, unmanaged gigabit switch ═════════
-                  │                │                │
-            [k3s-master]      [k3s-worker1]    [k3s-worker3]
-                .1               .2               .5
+        Wi-Fi router, 192.168.1.0/24 ── internet
+                  │ Wi-Fi          │ Wi-Fi
+            [k3s-master]      [k3s-worker1]
+                .223             .137
+                  │                │
+ ═══ wired LAN 10.10.0.0/24, unmanaged gigabit switch ═══
+                  │                │
+            [k3s-master]      [k3s-worker1]
+                .1               .2
 ```
 
 ## Listening ports
 
 | Node | Port | Service | Reachable from |
 |------|------|---------|----------------|
-| k3s-master, k3s-worker3 | 80, 443 | Traefik through k3s ServiceLB (svclb) | wired LAN, tailnet |
+| k3s-master | 80, 443 | Traefik through k3s ServiceLB (svclb) | wired LAN, tailnet |
 | k3s-master, k3s-worker1 | 2222 | SSH, keys only | wired LAN, tailnet |
-| k3s-worker3 | 22 | SSH, keys only | wired LAN, tailnet |
 | every node | 9100 | node-exporter (host network) | wired LAN, tailnet |
 | k3s-master | 6443 | Kubernetes API | wired LAN, tailnet |
-| k3s-master | 2049 | NFS, Immich library export to `10.10.0.5` only | wired LAN |
 | k3s-master | 139, 445 | Samba, bound to `10.10.0.1` | wired LAN, tailnet |
 | k3s-master | 22000 | Syncthing | wired LAN, tailnet |
 | any node | 30283 | Immich NodePort. Not reachable over Wi-Fi | wired LAN, tailnet |
@@ -56,9 +54,9 @@ k3s-master Tailscale's UDP 41641, whose peers WireGuard authenticates
 ## Tailscale
 
 k3s-master is a Tailscale node **and** the subnet router for `10.10.0.0/24`, at `100.96.117.64`,
-with key expiry disabled. The workers are not on the tailnet. The subnet route is what makes the
+with key expiry disabled. k3s-worker1 is not on the tailnet. The subnet route is what makes the
 wired addresses reachable from outside the house: from a laptop on the tailnet,
-`ssh -p 22 10.10.0.5` reaches k3s-worker3 through k3s-master.
+`ssh -p 2222 10.10.0.2` reaches k3s-worker1 through k3s-master.
 
 MagicDNS names (`<host>.<tailnet>.ts.net`) resolve **only** through `100.100.100.100`. They are
 not in public DNS, so they cannot be a CNAME target in Cloudflare.
@@ -97,8 +95,7 @@ Wi-Fi cannot, because [the nodes drop it](#the-wi-fi-is-untrusted).
 
 - **Nodes**: systemd-resolved with the global servers `1.1.1.1` and `1.0.0.1` (the files are in
   the [rebuild runbook](runbooks/rebuild-k3s-master.md#1-host)). The wired links also carry
-  per-link servers from netplan: `10.10.0.1` with `1.1.1.1`, or with `8.8.8.8` and `8.8.4.4` on
-  k3s-worker3. Nothing has answered DNS on `10.10.0.1` since Pi-hole was removed
+  per-link servers from netplan: `10.10.0.1` with `1.1.1.1`. Nothing has answered DNS on `10.10.0.1` since Pi-hole was removed
   ([TODO](TODO.md#cleanup)).
 - **Pods**: CoreDNS (`10.43.0.10`) answers `cluster.local` and the node names (NodeHosts), and
   forwards the rest to `/etc/k3s-resolv.conf` on the node, set by `resolv-conf` in the k3s

@@ -5,7 +5,7 @@
 > Collect them with the [inventory](inventory.md) before you need this page.
 
 k3s-master is the single point of failure. It runs the control plane, holds every piece of
-important data, exports the Immich library over NFS, routes the tailnet into the LAN and runs
+important data and every app, routes the tailnet into the LAN and runs
 Hermes. This is the order to bring it back on a new disk or new hardware.
 
 ## What you need
@@ -26,7 +26,6 @@ Hermes. This is the order to bring it back on a new disk or new hardware.
   # /etc/hosts
   10.10.0.1 k3s-master
   10.10.0.2 k3s-worker1
-  10.10.0.5 k3s-worker3
   ```
 
   ```ini
@@ -56,21 +55,12 @@ Hermes. This is the order to bring it back on a new disk or new hardware.
    Take `restic.env` for the copy on worker1 or `b2.env` for the offsite copy. A restore from B2
    has no Immich thumbnails or encoded videos. Immich regenerates them, see [backup.md](../backup.md#restore).
 3. Move `/srv/restore/srv/data` to `/srv/data`. That data is reached by fixed paths (hostPath,
-   static NFS PV), so it reattaches by itself.
+   static hostPath PV), so it reattaches by itself.
 4. Leave the local-path volumes in `/srv/restore/var/lib/rancher/k3s/storage`. A new cluster
    creates its PVCs with new `pvc-<uid>` names, so the old directories would not be picked up.
-   Their contents are copied into the new volumes in step 6.
+   Their contents are copied into the new volumes in step 5.
 
-## 3. NFS export
-
-```bash
-sudo apt install nfs-kernel-server
-echo '/srv/data/immich 10.10.0.5(rw,sync,no_subtree_check,no_root_squash)' \
-  | sudo tee /etc/exports.d/immich.exports
-sudo exportfs -ra
-```
-
-## 4. k3s server
+## 3. k3s server
 
 Write the config before k3s first starts:
 
@@ -90,7 +80,7 @@ resolv-conf: /etc/k3s-resolv.conf
 On the current k3s-master `advertise-address` is in `config.yaml.d/advertise.yaml`. Without it the
 workers lose the API (`10.43.0.1`, `kubectl logs` and `exec`) as soon as k3s restarts.
 
-Keep memory back for the host (Hermes, NFS, Tailscale) and for k3s itself, so that pods cannot
+Keep memory back for the host (Hermes, Tailscale) and for k3s itself, so that pods cannot
 starve the control plane:
 
 ```yaml
@@ -120,7 +110,7 @@ kubelet-arg:
 
   Then install k3s as above with `K3S_TOKEN="$(sudo cat /var/lib/rancher/k3s/server/token)"`.
   The objects come back as they were, the local-path PVs with their old `pvc-<uid>` names, so
-  step 6 shrinks to moving `/srv/restore/var/lib/rancher/k3s/storage/*` into place, also before
+  step 5 shrinks to moving `/srv/restore/var/lib/rancher/k3s/storage/*` into place, also before
   k3s starts.
   **verify** on the first rebuild: this path is untested.
 - Without the datastore, a new server has a new join token (`/var/lib/rancher/k3s/server/token`).
@@ -129,7 +119,7 @@ kubelet-arg:
 - k3s-worker1 taints itself when it registers (`node-taint` in its own config file). Check with
   `kubectl get node k3s-worker1 -o jsonpath='{.spec.taints}'`.
 
-## 5. Secrets and Flux
+## 4. Secrets and Flux
 
 ```bash
 kubectl create namespace onepassword
@@ -146,7 +136,7 @@ flux bootstrap github --owner=yuandrk --repository=homelabops \
 - Bootstrap creates a fresh deploy key. The Terraform stack `terraform/live/homelab/fluxcd` is
   the older way to do the same and still holds the previous key in its state.
 
-## 6. Let Flux converge, then put the PVC data back
+## 5. Let Flux converge, then put the PVC data back
 
 ```bash
 flux get kustomizations -A --watch
@@ -167,7 +157,7 @@ sudo rsync -a /srv/restore/var/lib/rancher/k3s/storage/<old-dir>/ /var/lib/ranch
 flux resume kustomization apps          # scales the app back up
 ```
 
-## 7. Outside the cluster
+## 6. Outside the cluster
 
 - **Tailscale.** Install it, run `tailscale up --advertise-routes=10.10.0.0/24`, enable IP
   forwarding and approve the route in the admin console. If the address is no longer
@@ -177,11 +167,11 @@ flux resume kustomization apps          # scales the app back up
 - **Hermes.** Reinstall it, then restore its home from `/srv/data/host-state/hermes`
   into `/home/hermes/.hermes`, owned by a system user `hermes` ([backup.md](../backup.md#restore)).
   Install the unit, the vault mount and the CLI wrapper ([off-git.md](../off-git.md#k3s-master)). Regenerate
-  `kube-sandbox.conf` with `infrastructure/hermes-sandbox/make-kubeconfig.sh`.
+  `~/.kube/config` with `infrastructure/hermes-viewer/make-kubeconfig.sh`.
 - **Samba and Syncthing** ran here too. Their configuration is not recorded
   ([off-git.md](../off-git.md#k3s-master)).
 
-## 8. Check
+## 7. Check
 
 - `flux get all -A`: everything `Ready`.
 - `https://photos.yuandrk.net` loads from outside, and a tailnet

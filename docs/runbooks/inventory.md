@@ -29,15 +29,15 @@ is public, and the raw output is more detailed than the docs need to be.
 
 ## The prompt
 
-You are collecting facts about a three-node k3s homelab, so that its documentation can be checked
+You are collecting facts about a two-node k3s homelab, so that its documentation can be checked
 against reality. Your job is **read-only collection**. Someone else will compare your report with
 the docs and fix them. You do not edit docs, manifests or the machines.
 
 ### What you are looking at
 
-Three nodes: `k3s-master` (`10.10.0.1`), `k3s-worker3` (`10.10.0.5`) and `k3s-worker1`
+Two nodes: `k3s-master` (`10.10.0.1`) and `k3s-worker1`
 (`10.10.0.2`, a Raspberry Pi). Their roles are in [architecture.md](../architecture.md#nodes).
-SSH listens on port 2222, **except on k3s-worker3, which uses 22**. The node names resolve through `/etc/hosts` on k3s-master and k3s-worker3. From a laptop, use
+SSH listens on port 2222. The node names resolve through `/etc/hosts` on k3s-master. From a laptop, use
 its own SSH config or the `10.10.0.x` addresses, which the tailnet reaches through k3s-master. The
 cluster is k3s, managed by Flux from GitHub (`yuandrk/homelabops`, branch `main`).
 
@@ -96,10 +96,9 @@ that asks for a check on the machines.
    cluster part still fails, run the host part there and the cluster part from a machine with a
    working kubeconfig: `bash inventory.sh --cluster-only`.
 
-3. **The workers**, host part only. Note the different SSH port on k3s-worker3:
+3. **k3s-worker1**, host part only:
 
    ```bash
-   ssh -o BatchMode=yes -p 22   k3s-worker3 'bash -s' < /tmp/inventory.sh > /tmp/inventory-k3s-worker3.txt 2>&1
    ssh -o BatchMode=yes -p 2222 k3s-worker1 'bash -s' < /tmp/inventory.sh > /tmp/inventory-k3s-worker1.txt 2>&1
    ```
 
@@ -129,8 +128,8 @@ that asks for a check on the machines.
 Collected by <agent> from <host>. Cluster part: <yes | no, because …>.
 
 ## Summary
-- Hosts: k3s-master <done | failed: …>, k3s-worker3 <…>, k3s-worker1 <…>
-- Left out or failed, and why: <e.g. "root-only reads on k3s-worker3: sudo needs a password">
+- Hosts: k3s-master <done | failed: …>, k3s-worker1 <…>
+- Left out or failed, and why: <e.g. "root-only reads on k3s-worker1: sudo needs a password">
 - Surprises, at most 10: services, ports, files, cluster objects or results that look
   undocumented, broken or odd. Facts only, each with the section it comes from.
 
@@ -145,10 +144,6 @@ O1 … O8: an answer, or "Needs Yurii".
 ### k3s-master
 ```text
 <inventory-k3s-master.txt>
-```
-### k3s-worker3
-```text
-<inventory-k3s-worker3.txt>
 ```
 ### k3s-worker1
 ```text

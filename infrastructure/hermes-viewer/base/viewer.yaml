@@ -8,7 +8,7 @@ metadata:
   namespace: hermes-sandbox
 automountServiceAccountToken: false
 ---
-# No secret material here: kube-controller-manager fills in the token (see rbac.yaml).
+# No secret material here: kube-controller-manager fills in the token.
 apiVersion: v1
 kind: Secret
 metadata:
