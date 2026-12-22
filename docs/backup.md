@@ -79,16 +79,18 @@ shell.
 | Piece | Where |
 |-------|-------|
 | Repository | `s3:https://s3.eu-central-003.backblazeb2.com/homelab-backup-yuandrk/restic`, through B2's S3 API, which restic recommends over its native B2 backend |
-| Bucket | `homelab-backup-yuandrk`: private, lifecycle "keep only the last version" (with the S3 API a delete only hides a file, and this purges it after a day), no Object Lock |
-| Credentials | `/etc/restic/b2.env` (root, 0600). The application key is limited to this one bucket. 1Password: vault `homelab`, item `Backblaze B2 — restic homelab` (fields `keyID (B2_ACCOUNT_ID)` and `applicationKey`) |
+| Bucket | `homelab-backup-yuandrk`: private, no Object Lock. Lifecycle: a deleted file stays recoverable for 30 days (with the S3 API a delete only hides it) |
+| Credentials | `/etc/restic/b2.env` (root, 0600). The application key `restic-homelab-no-delete` is limited to this one bucket and has no `deleteFiles` or `writeBucketLifecycleRules`: it can hide files, which is all restic's prune needs, but not erase them or shorten the 30 days. The web console cannot make such a key, only the API or CLI with the master key. 1Password: vault `homelab`, item `Backblaze B2 — restic homelab` (fields `keyID (B2_ACCOUNT_ID)` and `applicationKey`) |
 | Password | the same `/etc/restic/password` (1Password item `restic homelab`) |
 | Nightly | `restic-b2-backup.timer`, 06:15 UTC, after the local run. Same paths, minus Immich `thumbs/` and `encoded-video/`, which Immich regenerates. `--limit-upload 5120` (5 MiB/s, well under k3s-master's Wi-Fi uplink, so the Cloudflare tunnel stays usable). Retention: `--keep-daily 7 --keep-weekly 4 --keep-monthly 12` |
 | Monthly check | `restic-b2-check.timer`, first Sunday 08:00 UTC: `check --read-data-subset=2%` |
 
-The key sits in a root-only file on purpose. The Obsidian vault's own B2 backup
-(`~/.config/systemd/user/vault-backup.*`, bucket `obsidian-backup-yuandrk`) keeps its key in
-`~/.restic-env`, which anything running as `yuandrk` can read, Hermes included. A separate key
-for this bucket means that cannot delete the photo backups.
+The 30 days and the restricted key exist because root on k3s-master is not a boundary: anything
+with sudo there, Hermes included, can read this file and run `restic forget`. Whatever it deletes
+can be brought back from the hidden versions within 30 days. The copy on k3s-worker1 has no such
+protection, and neither has the Obsidian vault's own B2 backup
+(`~/.config/systemd/user/vault-backup.*`, bucket `obsidian-backup-yuandrk`), whose key in
+`~/.restic-env` anything running as `yuandrk` can read.
 
 The B2 account must allow more than the free 10 GB: Backblaze → Caps & Alerts → a daily storage
 cap above $0, which needs a payment method on the account. The cap is per account, so it covers
