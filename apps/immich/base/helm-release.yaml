@@ -56,10 +56,13 @@ spec:
           pod:
             nodeSelector:
               kubernetes.io/hostname: k3s-worker3
-            # Grant access to Intel iGPU for QSV hardware transcoding
+            # The Intel iGPU for QSV transcoding, as a single device: containerd takes it from
+            # /etc/cdi/intel-igpu.yaml on the node (docs/off-git.md). Immich is on the internet,
+            # so it must not be privileged, which would make a hole in it root on the node.
+            annotations:
+              cdi.k8s.io/immich: intel.com/gpu=igpu
             securityContext:
               supplementalGroups:
-                - 44    # video group
                 - 993   # render group (host GID for /dev/dri/renderD128)
           containers:
             main:
@@ -79,9 +82,9 @@ spec:
                   value: immich-valkey
                 - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
                   value: http://immich-machine-learning:3003
-              # Enable privileged mode for GPU device access (Intel QSV)
               securityContext:
-                privileged: true
+                privileged: false
+                allowPrivilegeEscalation: false
               resources:
                 requests:
                   cpu: 500m
@@ -94,14 +97,6 @@ spec:
                   spec:
                     failureThreshold: 60
                     periodSeconds: 10
-      # Mount Intel iGPU device for QSV transcoding
-      persistence:
-        dri:
-          enabled: true
-          type: hostPath
-          hostPath: /dev/dri
-          globalMounts:
-            - path: /dev/dri
 
     # Machine learning component (CPU-only)
     machine-learning:
