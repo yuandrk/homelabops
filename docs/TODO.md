@@ -21,9 +21,6 @@ Steps that need the owner's own accounts, or a person watching the result.
       ([Webhooks](https://github.com/yuandrk/homelabops/settings/hooks))
 - [ ] Claude: remove the n8n MCP connector, which points at the removed app
       ([Connectors](https://claude.ai/settings/connectors))
-- [ ] After the B2 run of 2026-11-29 (06:15 UTC), restore `/srv/data/host-state/actualbudget`
-      from B2 and check it the same way as the 2026-11-28 test ([backup.md](backup.md#restore)).
-      Load an Immich dump into a throwaway PostgreSQL once, on a machine that has one
 - [ ] k3s-master: delete the `dashboard.oauth` block of the removed Hermes dashboard from
       `~/.hermes/config.yaml`, run `systemctl --user restart hermes-gateway`, and watch
       `journalctl --user -u hermes-gateway -f` for two minutes. On 2026-11-28 the gateway exited
