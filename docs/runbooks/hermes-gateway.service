@@ -31,6 +31,8 @@ Environment="HOME=/home/yuandrk"
 Environment="HERMES_HOME=/home/yuandrk/.hermes"
 Environment="HERMES_SUPERVISED_CHILD=1"
 Environment="XDG_RUNTIME_DIR=/run/hermes"
+# k3s kubectl ignores ~/.kube/config unless told; this one is the read-only hermes-viewer.
+Environment="KUBECONFIG=/home/yuandrk/.kube/config"
 ExecStart="/home/yuandrk/.hermes/hermes-agent/.hermes/bin/hermes" "gateway" "run"
 ExecReload=/bin/kill -USR1 $MAINPID
 ExecStop=-"/home/yuandrk/.hermes/hermes-agent/.hermes/bin/hermes" "--run-module" "gateway.systemd_stop_mark"
