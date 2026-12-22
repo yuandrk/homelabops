@@ -15,10 +15,6 @@ Steps that need the owner's own accounts, or a person watching the result.
       can't bring it back), `claude/vibrant-carson-ti3qqv` and `remove-headlamp` on the
       [branches page](https://github.com/yuandrk/homelabops/branches), or
       `git push origin --delete feat/postgres-in-cluster claude/vibrant-carson-ti3qqv remove-headlamp`
-- [ ] GitHub: delete the Actions secret `CLAUDE_CODE_OAUTH_TOKEN`, unused since `9aa8bbb`
-      removed the Claude workflows ([Secrets](https://github.com/yuandrk/homelabops/settings/secrets/actions))
-- [ ] GitHub: delete the webhook to the removed n8n (`/webhook-test/`)
-      ([Webhooks](https://github.com/yuandrk/homelabops/settings/hooks))
 - [ ] Claude: remove the n8n MCP connector, which points at the removed app
       ([Connectors](https://claude.ai/settings/connectors))
 - [ ] k3s-master: delete the `dashboard.oauth` block of the removed Hermes dashboard from
