@@ -26,7 +26,7 @@ Two rules came out of it:
 | Data | Location on k3s-master | How the pod reaches it |
 |------|------------------------|------------------------|
 | Immich library: originals, uploads, Immich's own nightly DB dumps (`backups/`), thumbs, encoded video | `/srv/data/immich` | NFS. `immich-server` stays on k3s-worker3 for the Intel iGPU. Static PV `immich-library-master` in [apps/immich/base/pv.yaml](../apps/immich/base/pv.yaml) |
-| ActualBudget (SQLite) | `/srv/data/actualbudget` | hostPath, Deployment pinned to k3s-master |
+| ActualBudget (SQLite) | `/srv/data/actualbudget` | Not mounted: the app is [removed](decisions.md#removed-apps), its data is kept |
 | Kite | `/var/lib/rancher/k3s/storage/pvc-*` | local-path PVCs |
 | Database dumps taken by hand: before an upgrade that migrates a DB, or after an app is stopped (`pg_dump -Fc`, `mysqldump`) | `/srv/data/db-dumps/<app>/` (root, 0700) | Not mounted |
 | Consistent copies of live state, rewritten before each backup run: ActualBudget's SQLite files, the k3s datastore and join token, Hermes' home, Syncthing's config and keys | `/srv/data/host-state/` (root, 0700) | Not mounted ([below](#consistent-copies)) |

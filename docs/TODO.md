@@ -28,9 +28,8 @@ Steps that need the owner's own accounts, or a person watching the result.
       prepared copy without the block is `/home/hermes/.hermes/config.yaml.no-oauth-2026-11-28`. Then
       delete it and the older `config.yaml.bak-2026*` copies, which likely hold the client data
       ([removed apps](decisions.md#removed-apps))
-- [ ] Low priority: nothing under `/srv/data/actualbudget` has changed since the 2026-10-28
-      migration and the newest transaction is from September. Add a transaction in the app,
-      then check on k3s-master that a file there changed: `sudo find /srv/data/actualbudget -mmin -10`
+- [ ] ActualBudget is removed, its data is not: decide on `/srv/data/actualbudget`. When it goes, drop
+      the `actualbudget` section of `restic-pre-backup` first, which fails without databases there
 
 ## Monitoring
 

@@ -184,7 +184,7 @@ flux resume kustomization apps          # scales the app back up
 ## 8. Check
 
 - `flux get all -A`: everything `Ready`.
-- `https://photos.yuandrk.net` and `https://budget.yuandrk.net` load from outside, and a tailnet
+- `https://photos.yuandrk.net` loads from outside, and a tailnet
   device reaches k3s-master at `100.96.117.64`.
 - Immich shows the library, which means worker3 mounted the NFS export.
 - The next morning, `journalctl -u restic-backup -u restic-b2-backup` shows both runs succeeded.
