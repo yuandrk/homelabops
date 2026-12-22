@@ -1,5 +1,5 @@
-# Pre-bound to the static PVs in pv.yaml. storageClassName "" keeps the default local-path class
-# from claiming them.
+# Pre-bound to the static PV in pv.yaml. storageClassName "" keeps the default local-path class
+# from claiming it.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -10,21 +10,6 @@ spec:
     - ReadWriteMany
   storageClassName: ""
   volumeName: immich-library-local
-  resources:
-    requests:
-      storage: 500Gi
----
-# The NFS way back, see pv.yaml.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: immich-library-v2
-  namespace: apps
-spec:
-  accessModes:
-    - ReadWriteMany
-  storageClassName: ""
-  volumeName: immich-library-master
   resources:
     requests:
       storage: 500Gi

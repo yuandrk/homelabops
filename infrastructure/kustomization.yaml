@@ -4,5 +4,5 @@ kind: Kustomization
 resources:
 - 1password-operator/base
 - monitoring/base
-- hermes-sandbox/base
+- hermes-viewer/base
 - intel-gpu-plugin/base

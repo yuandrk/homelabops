@@ -12,7 +12,7 @@ All under `terraform/live/homelab/`:
 | `cloudflare/` | Per-app CNAMEs to the tunnel, the `*.home` wildcard, the tunnel's ingress rules | CI, on every merge that touches it | S3, `cloudflare/terraform.tfstate` |
 | `aws-bootstrap/` | The state bucket `terraform-state-homelab-yuandrk` (eu-west-2): versioning, AES256, old versions expire after 90 days, public access blocked | once, by hand | S3, `global/bootstrap.tfstate` |
 | `aws-oidc/` | GitHub's OIDC provider in AWS and the role `GitHubActionsTerraformRole` | once, by hand | **local**: there is no backend block, so the state file is wherever it was applied from |
-| `fluxcd/` | Flux bootstrap: a deploy key and `flux_bootstrap_git` | once, by hand. A rebuild would use `flux bootstrap` instead ([runbook](runbooks/rebuild-k3s-master.md#5-secrets-and-flux)) | S3, `fluxcd/terraform.tfstate` |
+| `fluxcd/` | Flux bootstrap: a deploy key and `flux_bootstrap_git` | once, by hand. A rebuild would use `flux bootstrap` instead ([runbook](runbooks/rebuild-k3s-master.md#4-secrets-and-flux)) | S3, `fluxcd/terraform.tfstate` |
 
 Every S3 backend uses native locking (`use_lockfile = true`), so there is no DynamoDB table. The
 settings sit in a separate `backend.hcl` per stack, because an inline `backend "s3" {}` block

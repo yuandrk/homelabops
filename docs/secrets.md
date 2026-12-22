@@ -26,7 +26,7 @@ Secret <name> in namespace X              ← consumed by the workload
   `authMethod: service-account`). There is no Connect server.
 - `onepassword-token` is the root of trust: without it the operator reads nothing. It is not in
   git and cannot be, so creating it is a bootstrap step
-  ([rebuild runbook](runbooks/rebuild-k3s-master.md#5-secrets-and-flux)).
+  ([rebuild runbook](runbooks/rebuild-k3s-master.md#4-secrets-and-flux)).
 - Each field of a 1Password item becomes a key of the Secret, named after the field's label.
 - The items are in `clusters/prod/secrets/`, except cloudflared's, which sits next to its
   HelmRelease in `infrastructure/networking/cloudflared/`. Each one's `itemPath` names its vault
@@ -71,8 +71,7 @@ Next to a few items unrelated to the homelab, the vault holds:
 - `k3s-sudo` and `legacy-key-yuandrk (from k3s-worker3)`: what they
   hold is not recorded ([TODO](TODO.md#unknowns)).
 
-Hermes' sandbox kubeconfig is in no item: regenerate it
-([hermes-sandbox.md](hermes-sandbox.md#access)).
+Hermes' kubeconfig is in no item: regenerate it ([hermes-viewer.md](hermes-viewer.md)).
 
 ## Adding a secret
 
@@ -102,5 +101,5 @@ CRD. `apps` does not wait for `secrets`, so on a first deploy a pod can sit in
 - Delete the `OnePasswordItem` in the same commit as its consumer. If the namespace goes away in
   that commit, the item must go too. The `secrets` Kustomization applies into namespaces that
   other Kustomizations own, and a single item aimed at a missing namespace stops it reconciling
-  **every** secret, not just that one (see [hermes-sandbox.md](hermes-sandbox.md#removing-it)).
+  **every** secret, not just that one.
 - The vault item outlives the manifest. Delete it by hand in 1Password.

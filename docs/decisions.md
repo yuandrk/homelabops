@@ -17,6 +17,18 @@ change would make a future reader ask "why on earth…?".
 
 ## Log
 
+### 2026-12-22 · k3s-worker3 retired
+
+The owner no longer wanted to keep the laptop running. Everything it ran fits on k3s-master.
+
+- **Decision:** Prometheus, Fleet and Immich, with their databases, run on k3s-master. Immich's
+  database moved from a native PostgreSQL into the cluster, so its address and version are in git.
+  The Hermes sandbox was not worth moving; Hermes keeps its read-only view of the cluster.
+- **Cost:** no spare machine. Both cloudflared replicas run on one node, and if k3s-master breaks,
+  every service waits for new hardware
+  ([runbooks/rebuild-k3s-master.md](runbooks/rebuild-k3s-master.md)).
+- If k3s-master runs short of CPU or memory, the way out is a new node or hosting.
+
 ### 2026-12-22 · Hermes runs as its own user
 
 It ran as `yuandrk`, whose sudo, docker and lxd groups and admin kubeconfig each amount to root
@@ -105,8 +117,8 @@ existed only on that disk.
 
 - **Decision:** irreplaceable data lives only under `/srv/data` on k3s-master's NVMe,
   k3s-worker1 is tainted `disposable`, and restic on the host copies everything nightly to
-  worker1 and to Backblaze B2. Immich still computes on k3s-worker3 for the iGPU and reads its
-  library over NFS (`sync`, so an acknowledged original is on disk).
+  worker1 and to Backblaze B2. Immich computed on k3s-worker3 and read its
+  library over NFS until [December 2026](#2026-12-22--k3s-worker3-retired).
 - **Cost:** k3s-master is the single point of failure for the control plane and the data
   ([runbooks/rebuild-k3s-master.md](runbooks/rebuild-k3s-master.md)). The old worker1 volumes
   stayed as a rollback path until 2026-10-28.
@@ -156,13 +168,13 @@ a Terraform entry, an internal one only an Ingress host, and no DNS server is in
   connection the policy must block actually fails.
 - **Cost:** no gVisor or Kata, so the kernel is shared, and Hermes could still read the admin
   kubeconfig on the host (until [2026-12-22](#2026-12-22--hermes-runs-as-its-own-user)).
-- `6733880`, `f1c27d2`, [hermes-sandbox.md](hermes-sandbox.md)
+- `6733880`, `f1c27d2`, removed with k3s-worker3 in [December 2026](#2026-12-22--k3s-worker3-retired)
 
 ### 2026-08-14 · Fleet's MySQL and Valkey as plain manifests
 
 The chart's MySQL subchart has no node selector and generates its password through a
 live-cluster lookup, so it could strand its volume on the Pi. MySQL and Valkey are plain
-manifests pinned to k3s-worker3, with the password in 1Password. CVE scanning is off: multi-GB
+manifests pinned to one node, with the password in 1Password. CVE scanning is off: multi-GB
 feed downloads and a memory burst. `2fdda8e`
 
 ### 2026-08-01 · Hosts are changed by hand, and the changes are written down
@@ -195,8 +207,8 @@ control would need the Tailscale Kubernetes operator. `42eeedf`
 
 ### 2026-05-25 · NVIDIA device plugin removed
 
-Ollama, its only consumer, went the same day. The MX130 and its driver stay on k3s-worker3, and
-`git revert db40da1` brings GPU scheduling back. `db40da1`, `f9a0fb9`
+Ollama, its only consumer, went the same day. `git revert db40da1` would bring GPU scheduling back,
+but the MX130 left with k3s-worker3. `db40da1`, `f9a0fb9`
 
 ### 2026-05-24 · cloudflared moved into the cluster
 
@@ -232,6 +244,7 @@ of this login.
 
 | Date | App | Why | Left behind |
 |------|-----|-----|-------------|
+| 2026-12-22 | Hermes sandbox, with SearXNG and browserless | Not needed; it ran on the retired k3s-worker3 | the vault item `hermes-sandbox-credentials` and Hermes' own settings for it ([TODO](TODO.md#by-hand)) |
 | 2026-12-22 | ActualBudget (`budget.yuandrk.net`) | Not used any more | its data in `/srv/data/actualbudget`, still backed up ([TODO](TODO.md)) |
 | 2026-11-28 | Hermes dashboard (`hermes.yuandrk.net`) | Not used; its Okta app was deleted in okta-gitops on 2026-10-18, which left a public hostname with no working login. The agent itself stays | `dashboard.oauth` in `~/.hermes/config.yaml` ([TODO](TODO.md#by-hand)); the host unit `hermes-dashboard.service` was disabled and the vault item archived. The routing it needed (selector-less Service, `X-Forwarded-Proto` middleware) is in git history before this removal |
 | 2026-11-28 | n8n | Scaled to zero since 2026-10-17 and not missed; its traffic was mostly the n8n MCP connector listing its tools | the final `pg_dump` in `/srv/data/db-dumps/n8n/`, kept on purpose; until cleaned up, the GitHub webhook ([TODO](TODO.md#by-hand)) |

@@ -1,0 +1,8 @@
+# Holds only Hermes' read-only account. The name is from the sandbox that lived here until
+# December 2026; keeping it keeps the account's token valid.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hermes-sandbox
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

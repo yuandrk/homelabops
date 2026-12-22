@@ -235,7 +235,7 @@ spec:
               - source_labels: [__name__]
                 regex: 'traefik_service_(requests_total|responses_bytes_total)'
                 action: keep
-        # Its local-path volume pins it to a node anyway: k3s-worker3 is being retired
+        # Its local-path volume pins it to a node anyway
         nodeSelector:
           kubernetes.io/hostname: k3s-master
     prometheusOperator:
@@ -252,7 +252,7 @@ spec:
         existingSecret: grafana-admin-credentials
         userKey: admin-user
         passwordKey: admin-password
-      # Schedule on amd64 nodes with more RAM (k3s-master or k3s-worker3)
+      # Not on the Raspberry Pi
       nodeSelector:
         kubernetes.io/arch: amd64
       # Increase startup delay to ensure sidecar writes datasources before Grafana reads them

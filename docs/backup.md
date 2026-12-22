@@ -28,19 +28,9 @@ Two rules came out of it:
 | Immich library: originals, uploads, Immich's own nightly DB dumps (`backups/`), thumbs, encoded video | `/srv/data/immich` | hostPath. Static PV `immich-library-local` in [apps/immich/base/pv.yaml](../apps/immich/base/pv.yaml) |
 | ActualBudget (SQLite) | `/srv/data/actualbudget` | Not mounted: the app is [removed](decisions.md#removed-apps), its data is kept |
 | Kite | `/var/lib/rancher/k3s/storage/pvc-*` | local-path PVCs |
-| Database dumps taken by hand: before an upgrade that migrates a DB, or after an app is stopped (`pg_dump -Fc`, `mysqldump`) | `/srv/data/db-dumps/<app>/` (root, 0700) | Not mounted |
+| Database dumps taken by hand (before an upgrade that migrates a DB, or after an app is stopped or moved) and Fleet's nightly one (`pg_dump -Fc`, `mysqldump`) | `/srv/data/db-dumps/<app>/` (root, 0700) | Not mounted |
+| Personal files and host config of the retired k3s-worker3 | `/srv/data/worker3-archive/` (root, 0700) | Not mounted |
 | Consistent copies of live state, rewritten before each backup run: ActualBudget's SQLite files, the k3s datastore and join token, Hermes' home, Syncthing's config and keys | `/srv/data/host-state/` (root, 0700) | Not mounted ([below](#consistent-copies)) |
-
-The folder is also exported over NFS to k3s-worker3. Nothing mounts it since Immich moved to
-k3s-master; it goes when that node is wiped. The export is host config outside git:
-
-```
-# /etc/exports.d/immich.exports on k3s-master
-/srv/data/immich 10.10.0.5(rw,sync,no_subtree_check,no_root_squash)
-```
-
-`sync` is deliberate, since originals land here and an acknowledged write must be on disk.
-`no_root_squash` is needed because Immich writes as root. Only k3s-worker3 is allowed.
 
 ## Not in the backup
 
@@ -171,7 +161,7 @@ Last tested 2026-12-22 from B2 into a scratch directory on k3s-master, about 20 
 ActualBudget (live files and `host-state/`) and Immich's newest DB dump. The `host-state/` copies
 and the dump were identical to the ones on disk (sha256), and the SQLite files passed
 `integrity_check`. The dump then loaded without errors into a throwaway PostgreSQL 16 on
-k3s-worker3 (`initdb` in a scratch directory, socket only, `shared_preload_libraries=vchord`, an
+a second node (`initdb` in a scratch directory, socket only, `shared_preload_libraries=vchord`, an
 `immich` role created first), with the same row counts and schema as the live database.
 
 ```bash
@@ -193,7 +183,7 @@ For Hermes, stop `hermes-gateway.service`, restore `/srv/data/host-state/hermes`
 `/home/hermes/.hermes`, owned by `hermes`, reinstall the code if `hermes-agent/` is gone, and start it again.
 
 The k3s datastore is restored only when rebuilding k3s-master
-([runbook](runbooks/rebuild-k3s-master.md#4-k3s-server)).
+([runbook](runbooks/rebuild-k3s-master.md#3-k3s-server)).
 
 If k3s-master itself is gone, any machine with restic and the password from 1Password can read
 the local repository. Its SFTP key lived on k3s-master, though, so reach `/srv/backup/restic`
