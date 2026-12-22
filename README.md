@@ -98,11 +98,11 @@ A wired gigabit LAN for cluster traffic, home Wi-Fi for the internet, and Ubuntu
 
 | Service | What it does | Reachable from |
 |---------|--------------|----------------|
-| [Immich](https://immich.app) | Photo and video library | Internet: `photos.yuandrk.net`; tailnet: `photos.home.yuandrk.net` |
+| [Immich](https://immich.app) | Photo and video library | Internet: `photos.yuandrk.net` |
 | [ActualBudget](https://actualbudget.org) | Personal budgeting | Internet: `budget.yuandrk.net` |
 | [Fleet](https://fleetdm.com) | osquery device management | Internet: `fleet.yuandrk.net` |
-| [Grafana](https://grafana.com) | Metrics dashboards | Internet: `grafana.yuandrk.net`; tailnet: `grafana.home.yuandrk.net` |
-| [Kite](https://github.com/kite-org/kite) | Kubernetes UI, Okta login | Internet: `kite.yuandrk.net`; tailnet: `kite.home.yuandrk.net` |
+| [Grafana](https://grafana.com) | Metrics dashboards | Internet: `grafana.yuandrk.net` |
+| [Kite](https://github.com/kite-org/kite) | Kubernetes UI, Okta login | Internet: `kite.yuandrk.net` |
 | SearXNG, browserless | Search and headless Chromium for the agent | Inside the cluster only |
 
 **Platform:** Flux, Traefik, cloudflared, the 1Password operator and kube-prometheus-stack in the
