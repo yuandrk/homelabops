@@ -93,6 +93,14 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) ran out of memory and restarted"
+        # Covers every CronJob named <database>-dump, such as fleet-mysql-dump
+        - alert: DatabaseDumpFailed
+          expr: max by (namespace, pod) (kube_pod_status_phase{pod=~".+-dump-.+",phase="Failed"}) == 1
+          labels:
+            area: cluster
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} failed: that night's database dump may be missing"
         - alert: DeploymentUnavailable
           expr: |
             max by (namespace, deployment) (kube_deployment_spec_replicas)

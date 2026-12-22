@@ -1,0 +1,71 @@
+# Nightly dump of Fleet's database into the folder restic backs up, before its 05:30 UTC run.
+# restic skips MySQL's live files (docs/backup.md), so this is the only backup of Fleet.
+# A run that fails keeps the previous dump and fires DatabaseDumpFailed.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fleet-mysql-dump
+  namespace: apps
+  labels:
+    app: fleet-mysql-dump
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      # Also how long a failure keeps the alert firing after a later run succeeds.
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: fleet-mysql-dump
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: k3s-master
+          containers:
+            - name: dump
+              image: mysql:8.4.13
+              command:
+                - bash
+                - -euo
+                - pipefail
+                - -c
+                - |
+                  umask 077
+                  cd /dumps
+                  mysqldump -h fleet-mysql -u fleet --single-transaction --no-tablespaces \
+                    --triggers --set-gtid-purged=OFF --databases fleet | gzip > .fleet-nightly.tmp
+                  gzip -dc .fleet-nightly.tmp | tail -1 | grep -q '^-- Dump completed'
+                  mv .fleet-nightly.tmp fleet-nightly.sql.gz
+                  ls -l fleet-nightly.sql.gz
+              env:
+                - name: MYSQL_PWD
+                  valueFrom:
+                    secretKeyRef:
+                      name: fleet-credentials
+                      key: mysql-password
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: dumps
+                  mountPath: /dumps
+          volumes:
+            - name: dumps
+              hostPath:
+                path: /srv/data/db-dumps/fleet
+                type: Directory

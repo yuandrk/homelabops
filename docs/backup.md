@@ -45,9 +45,12 @@ The NFS export is host config outside git:
 
 - The PostgreSQL on k3s-worker3. Immich's database is covered by Immich's own dumps in
   `library/backups`.
-- The local-path volume of Fleet's MySQL on k3s-worker3.
-- Prometheus' history. It is on k3s-master, under a path restic does back up, so both units skip it
-  with `--exclude '/var/lib/rancher/k3s/storage/*_monitoring_prometheus-*'`.
+- The live files of Fleet's MySQL, and Prometheus' history. They are on k3s-master, under a path
+  restic does back up, so both units skip them with
+  `--exclude '/var/lib/rancher/k3s/storage/*_apps_data-fleet-mysql-*'` and
+  `--exclude '/var/lib/rancher/k3s/storage/*_monitoring_prometheus-*'`. Fleet's database is covered
+  by a nightly dump instead, `/srv/data/db-dumps/fleet/fleet-nightly.sql.gz`, written at 04:30 UTC by
+  the [fleet-mysql-dump CronJob](../apps/fleet/base/mysql-dump.yaml).
 - Hermes' code, runtimes, caches, logs and its own backups under `~/.hermes`, which a reinstall
   or restic's history replace. Its config, keys, memory and kanban are copied
   ([below](#consistent-copies)).

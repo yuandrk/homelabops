@@ -32,7 +32,7 @@ spec:
         app: fleet-valkey
     spec:
       nodeSelector:
-        kubernetes.io/hostname: k3s-worker3
+        kubernetes.io/hostname: k3s-master
       containers:
         - name: valkey
           image: valkey/valkey:9.2.2-alpine

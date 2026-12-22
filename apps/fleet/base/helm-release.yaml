@@ -32,7 +32,7 @@ spec:
 
     # fleetdm/fleet ships a single amd64 manifest, so it cannot run on k3s-worker1.
     nodeSelector:
-      kubernetes.io/hostname: k3s-worker3
+      kubernetes.io/hostname: k3s-master
 
     resources:
       requests:
