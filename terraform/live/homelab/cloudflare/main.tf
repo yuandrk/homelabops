@@ -6,11 +6,6 @@ locals {
   # List of services with guaranteed order
   tunnel_services = [
     {
-      name     = "budget"
-      hostname = "budget.yuandrk.net"
-      service  = "http://traefik.kube-system.svc.cluster.local:80"
-    },
-    {
       name     = "grafana"
       hostname = "grafana.yuandrk.net"
       service  = "http://traefik.kube-system.svc.cluster.local:80"

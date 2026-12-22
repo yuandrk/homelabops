@@ -41,7 +41,6 @@ pod to the node where the volume was first created. These are pinned on purpose:
 
 | Workload | Node | Why |
 |----------|------|-----|
-| ActualBudget | k3s-master | Its data is a hostPath under `/srv/data` |
 | Immich server, machine learning, Valkey | k3s-worker3 | The server uses the Intel iGPU for hardware transcoding. The library comes over NFS from k3s-master |
 | Fleet, its MySQL and Valkey | k3s-master | The Fleet image is amd64-only, MySQL sits on a `local-path` volume, and its nightly dump goes to `/srv/data` |
 | Hermes sandbox jobs and services | k3s-worker3 | The only node with real headroom |
@@ -92,7 +91,7 @@ deploy. See [gitops.md](gitops.md), [terraform-guide.md](terraform-guide.md) and
 ```mermaid
 flowchart LR
     subgraph master["k3s-master"]
-        data["/srv/data<br/>Immich library, ActualBudget,<br/>copies of k3s and Hermes state"]
+        data["/srv/data<br/>Immich library,<br/>copies of k3s and Hermes state"]
         pvcs["local-path volumes<br/>Kite"]
         restic["restic<br/>systemd timers"]
     end
