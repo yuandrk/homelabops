@@ -18,3 +18,14 @@ spec:
                 name: kube-prometheus-stack-grafana
                 port:
                   number: 80
+    # Straight to k3s-master over Tailscale, without Cloudflare.
+    - host: "grafana.home.yuandrk.net"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kube-prometheus-stack-grafana
+                port:
+                  number: 80

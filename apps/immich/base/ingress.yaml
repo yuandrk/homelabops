@@ -18,3 +18,14 @@ spec:
                 name: immich-server
                 port:
                   number: 2283
+    # Straight to k3s-master over Tailscale, without Cloudflare.
+    - host: photos.home.yuandrk.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: immich-server
+                port:
+                  number: 2283

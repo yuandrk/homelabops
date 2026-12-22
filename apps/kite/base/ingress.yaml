@@ -18,3 +18,14 @@ spec:
             name: kite
             port:
               number: 8080
+  # Straight to k3s-master over Tailscale, without Cloudflare.
+  - host: kite.home.yuandrk.net
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: kite
+            port:
+              number: 8080
