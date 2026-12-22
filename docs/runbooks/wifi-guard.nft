@@ -1,0 +1,19 @@
+# /etc/wifi-guard.nft as on k3s-master. On the workers, change the interface (k3s-worker1 wlan0,
+# k3s-worker3 wlp0s20f3) and leave out the Tailscale line.
+# The home Wi-Fi is not ours: drop every new inbound connection on it, IPv4 and IPv6.
+# Runs before DNAT, so it also covers Traefik's ServiceLB and NodePorts.
+# Own table: never flushes the rules k3s, Tailscale or ufw manage.
+table inet wifi_guard {}
+delete table inet wifi_guard
+table inet wifi_guard {
+  chain prerouting {
+    type filter hook prerouting priority mangle; policy accept;
+    iifname != "wlp2s0" accept
+    ct state established,related accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    udp sport 67 udp dport 68 accept
+    udp sport 547 udp dport 546 accept
+    udp dport 41641 accept comment "Tailscale: WireGuard authenticates peers"
+    ct state new counter drop
+  }
+}

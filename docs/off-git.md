@@ -38,6 +38,7 @@ collects them from the live hosts. Leftovers waiting to be deleted are in
 | `yuandrk` can sudo without a password | sudoers | doc |
 | DNS: systemd-resolved with the global servers 1.1.1.1 and 1.0.0.1 and `Domains=~.`. Node names in `/etc/hosts` on k3s-master and k3s-worker3, not on k3s-worker1 | `/etc/systemd/resolved.conf.d/`, `/etc/hosts`, netplan | doc: written out in [the rebuild runbook](runbooks/rebuild-k3s-master.md#1-host) |
 | Firewall: UFW is inactive on k3s-master and k3s-worker1. On k3s-worker3 it is active with one listed rule, `22/tcp`, and fail2ban runs there | `ufw` | doc. **Not recorded**: k3s-worker3's default UFW policy |
+| Wi-Fi guard: `wifi-guard.service` drops new inbound connections on the Wi-Fi interface ([why](network-architecture.md#the-wi-fi-is-untrusted)). Its own nftables table, so k3s, Tailscale and UFW rules are untouched | `/etc/wifi-guard.nft`, `/etc/systemd/system/wifi-guard.service` | git: [wifi-guard.nft](runbooks/wifi-guard.nft), [wifi-guard.service](runbooks/wifi-guard.service) |
 | Internet access: each node's own Wi-Fi, with an address from the BT router's DHCP. The wired LAN carries only cluster traffic, and nothing is NATed through k3s-master | netplan | doc: [network-architecture.md](network-architecture.md#segments) |
 | k3s binary; an upgrade keeps the previous one in `/root` until a rollback is off the table | `/usr/local/bin/k3s`. The workers keep the server URL and the join token in `/etc/systemd/system/k3s-agent.service.env` | doc: [runbooks/upgrade-k3s.md](runbooks/upgrade-k3s.md) |
 

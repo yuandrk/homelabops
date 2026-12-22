@@ -58,12 +58,12 @@ flowchart LR
     cloudflared --> traefik["Traefik"]
     tailnet(["Tailnet device"]) -->|"*.home.yuandrk.net<br/>resolves to 100.96.117.64"| master["k3s-master<br/>Tailscale"]
     master --> traefik
-    lan(["Home LAN"]) -->|"192.168.1.223<br/>+ Host header"| traefik
+    lan(["Wired LAN"]) -->|"10.10.0.1<br/>+ Host header"| traefik
     traefik --> apps["Ingress, Service, Pod"]
 ```
 
 The tunnel forwards to in-cluster Service names, so no node address or NodePort appears in its
-config. The `*.home` names resolve anywhere but connect only from the tailnet. The home LAN
+config. The `*.home` names resolve anywhere but connect only from the tailnet. The wired LAN
 reaches any app by IP and `Host` header, so the hostname split controls names and routing, not
 permissions ([network-architecture.md](network-architecture.md#split-horizon-without-a-dns-server)).
 
