@@ -5,3 +5,4 @@ resources:
 - 1password-operator/base
 - monitoring/base
 - hermes-sandbox/base
+- intel-gpu-plugin/base
