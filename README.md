@@ -90,7 +90,7 @@ Requests, changes and data each take one path, and the rule for each is written 
 | | `k3s-master` | `k3s-worker3` | `k3s-worker1` |
 |---|---|---|---|
 | **Hardware** | i3-7100U, 16 GB, 1 TB NVMe | i5-8265U, 16 GB, 512 GB NVMe, Intel iGPU + NVIDIA MX130 | Raspberry Pi 4, 4 GB, 1 TB USB SSD |
-| **Runs** | Control plane, all important data, NFS server, Tailscale router, backups, the Hermes agent | Immich with hardware transcoding, Fleet, PostgreSQL, Prometheus | DaemonSets and the local backup repository: a *disposable* node |
+| **Runs** | Control plane, all important data, NFS server, Tailscale router, backups, Fleet, Prometheus, the Hermes agent | Immich with hardware transcoding, PostgreSQL | DaemonSets and the local backup repository: a *disposable* node |
 
 A wired gigabit LAN for cluster traffic, home Wi-Fi for the internet, and Ubuntu 24.04 throughout.
 

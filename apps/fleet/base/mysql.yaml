@@ -35,7 +35,7 @@ spec:
       # Fleet's server image is amd64-only and MySQL is pinned next to it so the
       # local-path RWO volume never strands on the arm64 Pi (k3s-worker1).
       nodeSelector:
-        kubernetes.io/hostname: k3s-worker3
+        kubernetes.io/hostname: k3s-master
       containers:
         - name: mysql
           # Fleet requires >= 8.0.44 and tests against 8.4.8. Do not move to 9.6.x,

@@ -4,5 +4,6 @@ namespace: apps
 resources:
   - helm-repo.yaml
   - mysql.yaml
+  - mysql-dump.yaml
   - valkey.yaml
   - helm-release.yaml
