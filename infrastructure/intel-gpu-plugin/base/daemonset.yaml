@@ -1,6 +1,6 @@
-# Offers k3s-worker3's Intel iGPU as the resource gpu.intel.com/i915, so immich-server gets that
-# one device instead of running privileged. Upstream's manifest (deployments/gpu_plugin/base),
-# minus the SELinux type, plus the node and the sharing below.
+# Offers the Intel iGPU of k3s-master and k3s-worker3 as the resource gpu.intel.com/i915, so
+# immich-server gets that one device instead of running privileged. Upstream's manifest
+# (deployments/gpu_plugin/base), minus the SELinux type, plus the nodes and the sharing below.
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -17,8 +17,15 @@ spec:
         app: intel-gpu-plugin
     spec:
       automountServiceAccountToken: false
-      nodeSelector:
-        kubernetes.io/hostname: k3s-worker3
+      # Both, while Immich moves from k3s-worker3 to k3s-master. k3s-worker1 has no Intel GPU.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [k3s-master, k3s-worker3]
       containers:
         - name: intel-gpu-plugin
           image: intel/intel-gpu-plugin:0.37.3

@@ -86,6 +86,18 @@ tls-san:
 resolv-conf: /etc/k3s-resolv.conf
 ```
 
+Keep memory back for the host (Hermes, NFS, Tailscale) and for k3s itself, so that pods cannot
+starve the control plane:
+
+```yaml
+# /etc/rancher/k3s/config.yaml.d/reserved.yaml
+kubelet-arg:
+  - system-reserved=memory=1Gi
+  - kube-reserved=memory=1536Mi
+  # This replaces k3s's own value, so its two disk thresholds are repeated.
+  - eviction-hard=memory.available<500Mi,imagefs.available<5%,nodefs.available<5%
+```
+
 - **verify** `/etc/k3s-resolv.conf`: its contents are not recorded. Pods resolve external names
   through it, so it must list real upstream servers, not systemd-resolved's `127.0.0.53` stub.
 - Install the k3s version the workers run (`k3s --version` on a worker), without flags, since
