@@ -34,6 +34,15 @@ The k3s API server still carries Okta OIDC flags from Headlamp's time, in
 `/etc/rancher/k3s/config.yaml`. They grant nothing: nothing sends it Okta tokens any more, and
 no RBAC binding names an Okta user. They go at the next k3s restart ([TODO](TODO.md#cleanup)).
 
+## Cloudflare Access in front of Kite and Grafana
+
+From the internet, `kite.yuandrk.net` and `grafana.yuandrk.net` first ask for an Okta sign-in at
+Cloudflare, then show the app's own login. The sites, the policy and the reasons for leaving
+photos and fleet out are in
+[access.tf](../terraform/live/homelab/cloudflare/access.tf); who gets in is decided by the group
+assigned to the Okta app `Cloudflare Access` in okta-gitops. It guards the public path only: the
+wired LAN reaches Traefik without it, so each app keeps its own login.
+
 ## Behind the tunnel, HTTPS has to be asserted
 
 TLS ends at Cloudflare and the tunnel speaks plain HTTP to Traefik. An app therefore believes it
@@ -50,4 +59,6 @@ When Okta is down:
 
 - **Kite**: the local `admin` login.
 - **Fleet**: the local admin with password login.
+- **Kite and Grafana from the internet** also stop at Cloudflare Access. Remove the site's
+  application in the Zero Trust dashboard, or use `kubectl port-forward`.
 - Nothing else depends on Okta.

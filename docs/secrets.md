@@ -57,6 +57,8 @@ Next to a few items unrelated to the homelab, the vault holds:
 - `Restic — Obsidian vault backup` and `Backblaze B2 — restic repo`: the Obsidian vault backup on
   k3s-master. The first is its restic password (`~/.restic-password`), the second its B2 key
   (`~/.restic-env`), limited to the bucket `obsidian-backup-yuandrk`.
+- `cloudflare-access`: client ID and secret of the Okta app `Cloudflare Access`, copied into the
+  GitHub Actions secrets `ACCESS_OKTA_CLIENT_ID` and `ACCESS_OKTA_CLIENT_SECRET`
 - `healthchecks`: the healthchecks.io ping URLs, written by
   [runbooks/healthchecks.py](runbooks/healthchecks.py). Alertmanager reads its four through the
   Secret `healthchecks`; the four `restic-*` URLs were copied into `/etc/restic/healthchecks.env`

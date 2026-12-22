@@ -22,6 +22,8 @@ jobs:
       TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
       TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_access_okta_client_id: ${{ secrets.ACCESS_OKTA_CLIENT_ID }}
+      TF_VAR_access_okta_client_secret: ${{ secrets.ACCESS_OKTA_CLIENT_SECRET }}
 
     steps:
       - uses: actions/checkout@v5
