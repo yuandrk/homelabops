@@ -25,7 +25,7 @@ docs/                    the docs below, procedures in docs/runbooks/
    Never commit Secret data, `terraform.tfvars` or state.
 4. **The hostname decides how an app is exposed**: `<app>.yuandrk.net` is public and needs an
    entry in `local.tunnel_services`; `<app>.home.yuandrk.net` is tailnet-only and needs nothing
-   else. That is naming, not access control: the home LAN reaches any app with a `Host` header,
+   else. That is naming, not access control: the wired LAN reaches any app with a `Host` header,
    so every app keeps its own login. No NodePorts for LAN access, except Immich's 30283 for its
    mobile app.
 5. **Data that matters lives under `/srv/data` on k3s-master**, the only node that is backed

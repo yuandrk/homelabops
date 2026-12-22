@@ -9,7 +9,7 @@ roles are in [its node table](architecture.md#nodes).
 | Network | Range | Notes |
 |---------|-------|-------|
 | Wired LAN | `10.10.0.0/24` | Unmanaged gigabit switch. Cluster traffic, NFS, PostgreSQL |
-| Home Wi-Fi | `192.168.1.0/24` | BT router, DHCP. Every node's internet access |
+| Home Wi-Fi | `192.168.1.0/24` | Someone else's router, DHCP. Every node's internet access. Untrusted: the nodes drop new inbound connections from it ([below](#the-wi-fi-is-untrusted)) |
 | Tailnet | `100.64.0.0/10` | Only k3s-master is a member. It routes the tailnet into the wired LAN |
 | Pods | `10.42.0.0/16` | Flannel VXLAN, one `/24` per node |
 | Services | `10.43.0.0/16` | ClusterIP. CoreDNS is `10.43.0.10` |
@@ -18,7 +18,7 @@ Every node has both links: cluster traffic on the wire, internet over its own Wi
 its default route. Nothing is NATed between the two.
 
 ```txt
-             BT router, 192.168.1.0/24 ── internet
+             Wi-Fi router, 192.168.1.0/24 ── internet
                   │ Wi-Fi          │ Wi-Fi          │ Wi-Fi
             [k3s-master]      [k3s-worker1]    [k3s-worker3]
                 .223             .137             .246
@@ -33,18 +33,26 @@ its default route. Nothing is NATed between the two.
 
 | Node | Port | Service | Reachable from |
 |------|------|---------|----------------|
-| every node | 80, 443 | Traefik through k3s ServiceLB (svclb) | LAN, and tailnet through k3s-master |
-| k3s-master, k3s-worker1 | 2222 | SSH, keys only | LAN |
-| k3s-worker3 | 22 | SSH, keys only | LAN |
-| every node | 9100 | node-exporter (host network) | LAN |
-| k3s-master | 6443 | Kubernetes API | LAN, tailnet |
+| k3s-master, k3s-worker3 | 80, 443 | Traefik through k3s ServiceLB (svclb) | wired LAN, tailnet |
+| k3s-master, k3s-worker1 | 2222 | SSH, keys only | wired LAN, tailnet |
+| k3s-worker3 | 22 | SSH, keys only | wired LAN, tailnet |
+| every node | 9100 | node-exporter (host network) | wired LAN, tailnet |
+| k3s-master | 6443 | Kubernetes API | wired LAN, tailnet |
 | k3s-master | 2049 | NFS, Immich library export to `10.10.0.5` only | wired LAN |
 | k3s-master | 139, 445 | Samba, bound to `10.10.0.1` | wired LAN, tailnet |
-| k3s-master | 22000 | Syncthing | LAN, tailnet |
-| k3s-worker3 | 5432 | PostgreSQL, native. `pg_hba.conf` admits only the wired LAN and the pod network | LAN and pods |
-| any node | 30283 | Immich NodePort, for the mobile app on the LAN | LAN |
+| k3s-master | 22000 | Syncthing | wired LAN, tailnet |
+| k3s-worker3 | 5432 | PostgreSQL, native. `pg_hba.conf` admits only the wired LAN and the pod network | wired LAN, pods |
+| any node | 30283 | Immich NodePort. Not reachable over Wi-Fi | wired LAN, tailnet |
 
 Host firewalls are described in [off-git.md](off-git.md#every-node).
+
+### The Wi-Fi is untrusted
+
+The router belongs to someone else, so neither its password nor who joins it is ours to control.
+`wifi-guard.service` on every node drops new inbound connections on the Wi-Fi interface, IPv4 and
+IPv6, before DNAT, so ServiceLB and NodePorts are covered too. Replies, ICMP and DHCP pass, and on
+k3s-master Tailscale's UDP 41641, whose peers WireGuard authenticates
+([rules](runbooks/wifi-guard.nft)).
 
 ## Tailscale
 
@@ -64,7 +72,7 @@ There are three ways to reach a service, and the hostname says which one applies
 |------|----------|-------------|------------------|
 | Cloudflare tunnel | `<app>.yuandrk.net` | Cloudflare proxy IPs | The internet |
 | Tailscale | `<app>.home.yuandrk.net` | `100.96.117.64` | Tailnet devices only |
-| Direct | — | `192.168.1.223` / `10.10.0.1` | Home LAN |
+| Direct | — | `10.10.0.1` | Wired LAN |
 
 ### Split-horizon without a DNS server
 
@@ -82,9 +90,9 @@ anything under `home.`.
 
 **No DNS server is involved** ([why](decisions.md#2026-05-24--no-dns-server)): the split is made of
 records, not of a service that can go down. It separates names and routing, not permissions.
-Traefik listens on `0.0.0.0:80` on every node, so anything on the home Wi-Fi reaches an internal
-app at `192.168.1.223` with the right `Host` header, and source-IP filtering cannot stop that
-([why](decisions.md#2026-07-05--no-source-ip-allowlists)).
+Anything on the wired LAN reaches an internal app at `10.10.0.1` with the right `Host` header, and
+source-IP filtering cannot stop that ([why](decisions.md#2026-07-05--no-source-ip-allowlists)). The
+Wi-Fi cannot, because [the nodes drop it](#the-wi-fi-is-untrusted).
 
 ### Resolver chain
 
