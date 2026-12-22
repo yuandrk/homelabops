@@ -156,10 +156,12 @@ ssh k3s-master sudo systemctl start restic-backup      # run the local one now
 
 ### Restore
 
-Last tested 2026-11-28 from B2 into a scratch directory on k3s-master: ActualBudget and Immich's
-newest DB dump came back identical to live (sha256, SQLite `integrity_check`, row counts), in
-about 20 seconds. The dump was not loaded into a PostgreSQL, since k3s-master has none, and
-`host-state/` was not yet in a B2 snapshot ([TODO](TODO.md#by-hand)).
+Last tested 2026-12-22 from B2 into a scratch directory on k3s-master, about 20 seconds for
+ActualBudget (live files and `host-state/`) and Immich's newest DB dump. The `host-state/` copies
+and the dump were identical to the ones on disk (sha256), and the SQLite files passed
+`integrity_check`. The dump then loaded without errors into a throwaway PostgreSQL 16 on
+k3s-worker3 (`initdb` in a scratch directory, socket only, `shared_preload_libraries=vchord`, an
+`immich` role created first), with the same row counts and schema as the live database.
 
 ```bash
 # On k3s-master. Restore into a scratch dir first, then move into place.
