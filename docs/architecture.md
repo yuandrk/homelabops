@@ -27,7 +27,7 @@ holds what stays true from week to week; for what runs right now, ask the cluste
 | Node | Hardware | Network | Role |
 |------|----------|---------|------|
 | `k3s-master` | Intel i3-7100U, 16 GB, 1 TB NVMe (Crucial P3) | `10.10.0.1` wired, `192.168.1.223` Wi-Fi, `100.96.117.64` Tailscale | Control plane, important data under `/srv/data`, NFS server, Tailscale subnet router, restic, Hermes |
-| `k3s-worker3` | Intel i5-8265U, 16 GB, 512 GB NVMe, Intel UHD 620 + NVIDIA MX130 | `10.10.0.5` wired, `192.168.1.246` Wi-Fi | The heavy worker: Immich compute, Fleet, Prometheus, the Hermes sandbox. Native PostgreSQL |
+| `k3s-worker3` | Intel i5-8265U, 16 GB, 512 GB NVMe, Intel UHD 620 + NVIDIA MX130 | `10.10.0.5` wired, `192.168.1.246` Wi-Fi | The heavy worker: Immich compute, Fleet, the Hermes sandbox. Native PostgreSQL |
 | `k3s-worker1` | Raspberry Pi 4, 4 GB, 1 TB USB SSD | `10.10.0.2` wired, `192.168.1.137` Wi-Fi | Disposable: DaemonSets only, plus the local restic repository |
 
 The wired LAN is an unmanaged gigabit switch, and each node reaches the internet over its own
@@ -45,7 +45,8 @@ pod to the node where the volume was first created. These are pinned on purpose:
 | Immich server, machine learning, Valkey | k3s-worker3 | The server uses the Intel iGPU for hardware transcoding. The library comes over NFS from k3s-master |
 | Fleet, its MySQL and Valkey | k3s-worker3 | The Fleet image is amd64-only, and MySQL on `local-path` must not land on the Pi |
 | Hermes sandbox jobs and services | k3s-worker3 | The only node with real headroom |
-| Prometheus, Grafana, prometheus-operator | amd64 nodes | Memory |
+| Prometheus | k3s-master | Its `local-path` volume. Moved from k3s-worker3 in December 2026, with a fresh history |
+| Grafana, prometheus-operator | amd64 nodes | Memory |
 | Everything except DaemonSets | not k3s-worker1 | Taint `homelab.yuandrk.net/disposable=true:NoSchedule` |
 
 ## How requests get in
