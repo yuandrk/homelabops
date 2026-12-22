@@ -140,7 +140,7 @@ Superseded: Okta retired the app on 2026-10-18 and the public hostname went on 2
 
 ### 2026-08-17 · The hostname decides who can reach an app
 
-The zone's proxied catch-all made every name resolve to Cloudflare, so internal apps needed
+The zone's proxied catch-all (deleted 2026-12-22) made every name resolve to Cloudflare, so internal apps needed
 NodePorts. Now one DNS-only wildcard, `*.home.yuandrk.net`, points at k3s-master's Tailscale
 address, which is CGNAT: it resolves anywhere but connects only from the tailnet. A public app is
 a Terraform entry, an internal one only an Ingress host, and no DNS server is involved. `5bb5ef5`,

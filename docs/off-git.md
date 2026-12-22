@@ -68,7 +68,7 @@ collects them from the live hosts. Leftovers waiting to be deleted are in
 
 | Account | What lives there | Recreated from |
 |---------|------------------|----------------|
-| Cloudflare | zone `yuandrk.net`, tunnel `homeserver`, the proxied catch-all `*.yuandrk.net`, the API token CI uses | Terraform recreates the tunnel's ingress rules, the per-app CNAMEs and `*.home`. The tunnel itself and the catch-all record were made by hand, and so were Always Use HTTPS and Minimum TLS 1.2 (2026-12-22): in Terraform they would need a broader CI token |
+| Cloudflare | zone `yuandrk.net`, tunnel `homeserver`, the API token CI uses | Terraform recreates the tunnel's ingress rules, the per-app CNAMEs and `*.home`. The tunnel itself was made by hand, and so were Always Use HTTPS and Minimum TLS 1.2 (2026-12-22): in Terraform they would need a broader CI token |
 | Okta (`okta.yuandrk.net`) | the apps for Kite and Fleet (plus `okta-mcp-browser` for an Okta MCP client), the groups `IT` and `Andriuk corp`, the app assignments, the sign-on policies | Managed with Terraform in [okta-gitops](https://github.com/yuandrk/okta-gitops); [access.md](access.md) describes each login |
 | 1Password | vault `homelab`, the operator's service account | [secrets.md](secrets.md) |
 | GitHub | Actions secrets, environment `homelab` (without protection rules), Flux's deploy key (read/write), the Renovate app, secret scanning with push protection and Dependabot alerts (on since 2026-12-22), one webhook to the removed n8n ([TODO](TODO.md#by-hand)) | [terraform-guide.md](terraform-guide.md#ci) |

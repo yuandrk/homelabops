@@ -26,8 +26,7 @@ rejects `use_lockfile`.
 - **Internal apps** need nothing here. `cloudflare_dns_record.internal_wildcard` sends
   `*.home.yuandrk.net` to `internal_ingress_ip`, k3s-master's Tailscale address. If that address
   ever changes, this is the only line to edit.
-- **Not managed here**: the tunnel itself (its ID is a local) and the proxied catch-all
-  `*.yuandrk.net`. Both were made by hand.
+- **Not managed here**: the tunnel itself (its ID is a local). It was made by hand.
 - **The provider** is pinned by the committed `.terraform.lock.hcl`, which Renovate bumps
   ([renovate-config.md](renovate-config.md#what-it-covers)). The other stacks' providers are
   bumped by hand.
