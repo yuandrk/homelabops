@@ -1,5 +1,5 @@
-# The account Hermes uses instead of ~/.kube/config (which is a copy of k3s.yaml and therefore
-# system:masters). Scope is a single namespace and a deliberately small verb set.
+# The only account Hermes can change anything with. Scope is a single namespace and a
+# deliberately small verb set. rbac-viewer.yaml holds its read-only view of the cluster.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

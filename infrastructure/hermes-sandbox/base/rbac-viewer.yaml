@@ -1,0 +1,58 @@
+# Read-only view of the whole cluster, so Hermes can say what is wrong without being able to
+# change it. The built-in `view` role leaves out Secrets, and Flux adds its own objects to it.
+# ConfigMaps and pod logs are readable: keep secrets out of both.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hermes-viewer
+  namespace: hermes-sandbox
+automountServiceAccountToken: false
+---
+# No secret material here: kube-controller-manager fills in the token (see rbac.yaml).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hermes-viewer-token
+  namespace: hermes-sandbox
+  annotations:
+    kubernetes.io/service-account.name: hermes-viewer
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: hermes-viewer-extra
+rules:
+  # Cluster-scoped objects that `view` does not cover.
+  - apiGroups: [""]
+    resources: [nodes, persistentvolumes]
+    verbs: [get, list, watch]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: hermes-viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: hermes-viewer
+    namespace: hermes-sandbox
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: hermes-viewer-extra
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: hermes-viewer-extra
+subjects:
+  - kind: ServiceAccount
+    name: hermes-viewer
+    namespace: hermes-sandbox

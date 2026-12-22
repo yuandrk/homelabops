@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Build the scoped kubeconfig Hermes uses for the hermes-sandbox namespace.
+# Build Hermes' two kubeconfigs: the scoped one for the hermes-sandbox namespace, and a read-only
+# one for the cluster (hermes-viewer), which becomes its default ~/.kube/config.
 #
 # Run on k3s-master, as a user who can read the token Secret (i.e. with the admin kubeconfig —
 # the sandbox account deliberately cannot read Secrets, including its own). Re-run it to rotate:
 # delete the Secret, let Flux recreate it, then run this again.
 #
-#   sudo -E ./make-kubeconfig.sh
+#   sudo ./make-kubeconfig.sh
 #
 # The resulting file is a bearer token with create/delete rights on pods and Jobs in one
 # namespace. It is not a cluster-admin credential, but it is still a credential: mode 0600, and
@@ -13,9 +14,9 @@
 set -euo pipefail
 
 NS=hermes-sandbox
-SA=hermes-runner
-SECRET=hermes-runner-token
-OUT="${OUT:-$HOME/.hermes/kube-sandbox.conf}"
+HERMES=/home/hermes
+OUT="${OUT:-$HERMES/.hermes/kube-sandbox.conf}"
+VIEW_OUT="${VIEW_OUT:-$HERMES/.kube/config}"
 SERVER="${SERVER:-https://127.0.0.1:6443}"
 
 # Do not inherit KUBECONFIG pointing at the sandbox config itself on a re-run.
@@ -24,6 +25,8 @@ ADMIN_KUBECONFIG="${ADMIN_KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
 [ -r "$ADMIN_KUBECONFIG" ] || { echo "make-kubeconfig.sh: no readable admin kubeconfig" >&2; exit 1; }
 export KUBECONFIG="$ADMIN_KUBECONFIG"
 
+write_kubeconfig() {
+local SA=$1 SECRET=$1-token OUT=$2 token ca
 kubectl -n "$NS" get serviceaccount "$SA" >/dev/null
 
 # The Secret is declared in git but populated by kube-controller-manager, so it can lag the
@@ -68,6 +71,10 @@ EOF
 chmod 600 "$OUT"
 
 echo "make-kubeconfig.sh: wrote $OUT" >&2
+}
+
+write_kubeconfig hermes-runner "$OUT"
+write_kubeconfig hermes-viewer "$VIEW_OUT"
 
 # browserless rejects every request without its token, and Hermes has no way to obtain it at
 # runtime: the sandbox account cannot read Secrets by design, and the 1Password CLI is not
@@ -82,6 +89,9 @@ else
     rm -f "$TOKEN_OUT"
     echo "make-kubeconfig.sh: could not read the browserless token (is the 1Password sync done?)" >&2
 fi
+
+# This runs as root, Hermes does not.
+[ "$(id -u)" != 0 ] || chown -R hermes:hermes "$OUT" "$(dirname "$VIEW_OUT")" "$(dirname "$TOKEN_OUT")"
 
 KUBECONFIG="$OUT" kubectl auth whoami >&2 || true
 

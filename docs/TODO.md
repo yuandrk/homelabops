@@ -22,10 +22,10 @@ Steps that need the owner's own accounts, or a person watching the result.
 - [ ] Claude: remove the n8n MCP connector, which points at the removed app
       ([Connectors](https://claude.ai/settings/connectors))
 - [ ] k3s-master: delete the `dashboard.oauth` block of the removed Hermes dashboard from
-      `~/.hermes/config.yaml`, run `systemctl --user restart hermes-gateway`, and watch
-      `journalctl --user -u hermes-gateway -f` for two minutes. On 2026-11-28 the gateway exited
+      `/home/hermes/.hermes/config.yaml`, run `sudo systemctl restart hermes-gateway`, and watch
+      `journalctl -u hermes-gateway -f` for two minutes. On 2026-11-28 the gateway exited
       about 20 s after such a restart, for no logged reason, so the change was rolled back. A
-      prepared copy without the block is `~/.hermes/config.yaml.no-oauth-2026-11-28`. Then
+      prepared copy without the block is `/home/hermes/.hermes/config.yaml.no-oauth-2026-11-28`. Then
       delete it and the older `config.yaml.bak-2026*` copies, which likely hold the client data
       ([removed apps](decisions.md#removed-apps))
 - [ ] Low priority: nothing under `/srv/data/actualbudget` has changed since the 2026-10-28

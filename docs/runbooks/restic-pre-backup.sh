@@ -4,7 +4,7 @@
 #
 #   actualbudget/  SQLite files of /srv/data/actualbudget, through SQLite's online backup
 #   k3s-server/    the k3s datastore db/state.db (same way) and the join token
-#   hermes/        ~/.hermes of yuandrk, minus code and caches, its SQLite files copied the same way
+#   hermes/        ~/.hermes of the user hermes, minus code and caches, its SQLite files copied the same way
 #
 # Installed as /usr/local/bin/restic-pre-backup (root, 0755) and run as ExecStartPre= of
 # restic-backup.service and restic-b2-backup.service. A failure fails that night's run, so
@@ -15,7 +15,7 @@ umask 077
 OUT=/srv/data/host-state
 ACTUAL=/srv/data/actualbudget
 K3S_SERVER=/var/lib/rancher/k3s/server
-HERMES_HOME=/home/yuandrk/.hermes
+HERMES_HOME=/home/hermes/.hermes
 
 log() { printf 'restic-pre-backup: %s\n' "$*"; }
 

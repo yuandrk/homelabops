@@ -285,9 +285,9 @@ h_postgres() {
 h_user() {
   if [ -d "$HOME/.hermes" ]; then
     echo "## Hermes units"
-    systemctl --user cat hermes-gateway.service hermes-dashboard.service 2>&1 | grep -vE '^[[:space:]]*(#|$)'
+    systemctl cat hermes-gateway.service 2>&1 | grep -vE '^[[:space:]]*(#|$)'
     local u
-    for u in hermes-gateway hermes-dashboard; do printf '%s: %s\n' "$u" "$(systemctl --user is-active "$u" 2>&1)"; done
+    for u in hermes-gateway; do printf '%s: %s\n' "$u" "$(systemctl is-active "$u" 2>&1)"; done
     echo "## ~/.hermes, names only"
     ls -la "$HOME/.hermes" | head -n 40
     echo "## config.yaml, top-level keys only"

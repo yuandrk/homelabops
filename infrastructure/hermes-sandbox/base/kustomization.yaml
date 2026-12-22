@@ -9,6 +9,7 @@ resources:
 - namespace.yaml
 - resource-quota.yaml
 - rbac.yaml
+- rbac-viewer.yaml
 - network-policy.yaml
 - searxng.yaml
 - browserless.yaml

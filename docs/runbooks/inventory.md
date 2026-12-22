@@ -14,15 +14,15 @@ k3s-master, or Claude Code on a laptop with SSH and `kubectl`. A person can foll
 ## Handing it over
 
 - **Hermes**: *"Read and follow docs/runbooks/inventory.md in yuandrk/homelabops. Read-only.
-  Send me the report as a file."* Hermes runs on k3s-master as `yuandrk`, so it covers the
-  master and the cluster well. It has to ask before it uses the admin kubeconfig.
+  Send me the report as a file."* Hermes runs on k3s-master without root, so it covers the
+  cluster (read-only) and only part of the master.
 - **Claude Code** on a laptop: *"Follow docs/runbooks/inventory.md."* It covers the hosts over
   SSH, and the cluster with `--cluster-only` and the laptop's kubeconfig. On macOS the script
   needs GNU sed (`brew install gnu-sed`) and stops before printing anything without it.
 - **Yourself**: the same commands. If sudo ever asks for a password again, run `sudo -v` on each
   node first, so that `sudo -n` can use the cached credentials.
 
-Running both is fine: Hermes sees the cluster best, Claude Code every host.
+Claude Code sees more: Hermes has no root on the host.
 
 Bring the report back to the session that reconciles the docs. Do not commit it: the repository
 is public, and the raw output is more detailed than the docs need to be.
@@ -60,9 +60,8 @@ that asks for a check on the machines.
 3. **Root only through `sudo -n`**, which the script already uses. Never type, ask for or search
    for a password, and do not look for another way to get root. A `sudo: a password is required`
    line is an acceptable result.
-4. **The cluster part needs cluster-wide read access**, which means the admin kubeconfig. Hermes
-   normally uses the scoped `~/.hermes/kube-sandbox.conf`, which cannot see the cluster, so ask
-   Yurii before using the admin one. Without it, run the script without `--cluster` and say so.
+4. **The cluster part needs cluster-wide read access**, without Secrets: Hermes' default
+   kubeconfig has it. Where a command is denied, say so in the report.
 5. **No secret values in the report**: no passwords, tokens, private keys, client secrets, API
    keys or kubeconfig credentials. The script redacts what it recognises. Step 5 checks for what
    it missed. When in doubt, redact.

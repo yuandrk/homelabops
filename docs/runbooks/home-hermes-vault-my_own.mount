@@ -1,0 +1,11 @@
+# The Obsidian vault for Hermes. The idmap shows yuandrk's files as Hermes' own, and what Hermes
+# writes lands on disk as yuandrk, so Syncthing notices nothing.
+[Unit]
+Description=Obsidian vault, id-mapped for Hermes
+[Mount]
+What=/home/yuandrk/vault/my_own
+Where=/home/hermes/vault/my_own
+Type=none
+Options=bind,X-mount.idmap=u:1000:999:1 g:1000:987:1
+[Install]
+WantedBy=multi-user.target
