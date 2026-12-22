@@ -82,6 +82,11 @@
       "groupName": "immich"
     },
     {
+      "description": "Immich's PostgreSQL is upgraded by hand: a new major version needs a dump and restore, and the extension versions in the tag must fit the range Immich accepts.",
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "enabled": false
+    },
+    {
       "description": "Automerge patch updates for stable apps",
       "matchUpdateTypes": ["patch"],
       "matchPackageNames": [

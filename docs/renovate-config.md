@@ -20,6 +20,8 @@ care:
 - **Fleet's `imageTag`** is a bare tag with no repository, so Renovate cannot see it. Fleet chart
   versions map 1:1 to Fleet releases: bump `imageTag` together with the chart. The exception is
   4.96.1 under a Fleet 5 chart: [the manifest](../apps/fleet/base/helm-release.yaml) says why.
+- **Immich's PostgreSQL image** is switched off on purpose: [the manifest](../apps/immich/base/postgres.yaml)
+  says why.
 - **Immich's server and machine-learning images, and cloudflared's,** are visible only because
   their HelmRelease values carry `repository:` next to `tag:`. Keep it that way.
 

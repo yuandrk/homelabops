@@ -1,5 +1,20 @@
-# Library on k3s-master, pre-bound to the static PV in pv.yaml. storageClassName "" keeps
-# the default local-path class from claiming it.
+# Pre-bound to the static PVs in pv.yaml. storageClassName "" keeps the default local-path class
+# from claiming them.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-library-v3
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: immich-library-local
+  resources:
+    requests:
+      storage: 500Gi
+---
+# The NFS way back, see pv.yaml.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

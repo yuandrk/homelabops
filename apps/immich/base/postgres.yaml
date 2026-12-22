@@ -1,0 +1,116 @@
+# Immich's database, on k3s-master next to the library. Until December 2026 it was a native
+# PostgreSQL on k3s-worker3.
+#
+# Upstream's image, because it carries VectorChord and pgvector in versions Immich supports. The
+# tag matches what the old server ran. Renovate leaves it alone: a new major version needs a dump
+# and restore, a new extension version has to fit Immich's accepted range.
+#
+# After a restore from pg_dump, set the two database-level settings a dump leaves out, or vector
+# search fails with "need 1 probes, but 0 probes provided":
+#   ALTER DATABASE immich SET search_path = "$user", public, vectors;
+#   ALTER DATABASE immich SET vchordrq.probes = 1;
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-postgres
+  namespace: apps
+  labels:
+    app: immich-postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: immich-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: immich-postgres
+  namespace: apps
+  labels:
+    app: immich-postgres
+spec:
+  serviceName: immich-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: immich-postgres
+  template:
+    metadata:
+      labels:
+        app: immich-postgres
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: k3s-master
+      # Lets PostgreSQL finish its shutdown checkpoint.
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: postgres
+          image: ghcr.io/immich-app/postgres:16-vectorchord1.1.1-pgvector0.8.5
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: immich
+            - name: POSTGRES_DB
+              value: immich
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: immich-credentials
+                  key: DB_PASSWORD
+            - name: POSTGRES_INITDB_ARGS
+              value: --data-checksums
+            # A subdirectory, so that initdb gets an empty directory it may chmod.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          # Over TCP on purpose: the server that runs during the first init listens only on the
+          # socket, and must not count as ready.
+          startupProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, immich, -d, immich]
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, immich, -d, immich]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, immich, -d, immich]
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        # Kubernetes gives 64 MiB, parallel index builds want more. Counts towards the memory limit.
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 10Gi
