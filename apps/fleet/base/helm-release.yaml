@@ -25,9 +25,10 @@ spec:
       retries: 3
   values:
     replicas: 1
-    # Renovate cannot see this bare tag. Chart versions map 1:1 to Fleet releases
-    # (chart v7.0.28 = v4.93.0), so bump it together with the chart.
-    imageTag: v4.93.0
+    # Renovate cannot see this bare tag, so bump it by hand. The chart is already the one
+    # for Fleet 5, but Fleet 5 refuses a database older than 4.95: 4.96.1 is the required
+    # step in between, and gets security fixes until 2027-06-30.
+    imageTag: v4.96.1
 
     # fleetdm/fleet ships a single amd64 manifest, so it cannot run on k3s-worker1.
     nodeSelector:
