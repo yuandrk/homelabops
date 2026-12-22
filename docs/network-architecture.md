@@ -76,17 +76,14 @@ There are three ways to reach a service, and the hostname says which one applies
 
 ### Split-horizon without a DNS server
 
-The zone has a proxied catch-all `*.yuandrk.net`, created by hand and not in Terraform, so
-**every** name in the zone resolves to Cloudflare unless a more specific record overrides it. A
-name without a record of its own lands on that catch-all, whose origin does not answer:
-Cloudflare returns 522 after about 20 seconds. The tunnel's terminal `http_status:404` only
-answers a name that points at the tunnel without an ingress rule, which Terraform never creates.
+The zone has no catch-all: a name without a record of its own does not resolve. The tunnel's
+terminal `http_status:404` only answers a name that points at the tunnel without an ingress rule,
+which Terraform never creates.
 
 Internal services are carved out by one DNS-only wildcard, `*.home.yuandrk.net A 100.96.117.64`
 (`cloudflare_dns_record.internal_wildcard` in Terraform). `100.64.0.0/10` is CGNAT and
 unroutable across the internet, so the name resolves everywhere but only a tailnet device can
-connect. The closest wildcard wins (RFC 4592), so `*.home.yuandrk.net` beats `*.yuandrk.net` for
-anything under `home.`.
+connect.
 
 **No DNS server is involved** ([why](decisions.md#2026-05-24--no-dns-server)): the split is made of
 records, not of a service that can go down. It separates names and routing, not permissions.

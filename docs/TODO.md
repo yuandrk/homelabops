@@ -40,9 +40,6 @@ Steps that need the owner's own accounts, or a person watching the result.
 - [ ] Decide whether Terraform applies need an approval: add a required reviewer to the
       `homelab` environment, or accept the merge as the only gate ([terraform-guide.md](terraform-guide.md#ci)).
       The apply step is still named "Apply (after env approval)"
-- [ ] Decide what to do with the hand-made proxied catch-all `*.yuandrk.net`. Every name without
-      a record of its own now ends in a Cloudflare 522
-      ([network-architecture.md](network-architecture.md#split-horizon-without-a-dns-server))
 
 ## Resources
 
@@ -74,6 +71,5 @@ and [off-git.md](off-git.md) marks where each belongs with **Not recorded**.
   any node
 - The Tailscale ACL: who can reach `10.10.0.0/24`
 - Where the `aws-oidc` Terraform state and its `terraform.tfvars` live
-- Where the proxied catch-all `*.yuandrk.net` points
 - What the 1Password items `k3s-sudo` and `legacy-key-yuandrk (from k3s-worker3)` hold
 - Why PostgreSQL on k3s-worker3 is a native install
