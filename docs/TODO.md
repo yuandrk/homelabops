@@ -72,7 +72,7 @@ Nobody has written these down yet. The [inventory](runbooks/inventory.md) collec
 and [off-git.md](off-git.md) marks where each belongs with **Not recorded**.
 
 - What `/etc/k3s-resolv.conf` holds on each node (the pods' upstream DNS)
-- The Samba shares on k3s-master and who uses them; the folders and devices Syncthing syncs there
+- What in `/srv/share` on k3s-master (the old Samba share, not backed up) is still needed
 - What `wol-enable.service` and `fix-tailscale-route.service` on k3s-worker3 do
 - k3s-worker3's default UFW policy
 - Whether the BT router reserves `.223`, `.137` and `.246` by DHCP, and whether a UPS protects

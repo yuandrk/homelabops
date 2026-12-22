@@ -29,7 +29,7 @@ Two rules came out of it:
 | ActualBudget (SQLite) | `/srv/data/actualbudget` | hostPath, Deployment pinned to k3s-master |
 | Kite | `/var/lib/rancher/k3s/storage/pvc-*` | local-path PVCs |
 | Database dumps taken by hand: before an upgrade that migrates a DB, or after an app is stopped (`pg_dump -Fc`, `mysqldump`) | `/srv/data/db-dumps/<app>/` (root, 0700) | Not mounted |
-| Consistent copies of live state, rewritten before each backup run: ActualBudget's SQLite files, the k3s datastore and join token, Hermes' home | `/srv/data/host-state/` (root, 0700) | Not mounted ([below](#consistent-copies)) |
+| Consistent copies of live state, rewritten before each backup run: ActualBudget's SQLite files, the k3s datastore and join token, Hermes' home, Syncthing's config and keys | `/srv/data/host-state/` (root, 0700) | Not mounted ([below](#consistent-copies)) |
 
 The NFS export is host config outside git:
 
@@ -110,6 +110,7 @@ take the databases from `host-state`.
 | `actualbudget/` | every SQLite file under `/srv/data/actualbudget`, same relative paths | `sqlite3 .backup`, as the file's owner, then `PRAGMA quick_check` |
 | `k3s-server/` | `db/state.db` and `token` from `/var/lib/rancher/k3s/server` | the same for `state.db`; `token` copied as is |
 | `hermes/` | `/home/hermes/.hermes`, minus code and runtimes (`hermes-agent/`, `tools/`, `installs/`, `node/`, `venvs/`, `bin/`), `cache/`, `logs/`, and Hermes' own `backups/` and `state-snapshots/` | `rsync`, hard-linking what did not change since the last copy, then each SQLite file in it replaced by a `.backup` copy |
+| `syncthing/` | `config.xml`, `cert.pem` and `key.pem` from `~/.local/state/syncthing`: its folders and its device identity | copied as is |
 
 | Piece | Where |
 |-------|-------|

@@ -5,6 +5,7 @@
 #   actualbudget/  SQLite files of /srv/data/actualbudget, through SQLite's online backup
 #   k3s-server/    the k3s datastore db/state.db (same way) and the join token
 #   hermes/        ~/.hermes of the user hermes, minus code and caches, its SQLite files copied the same way
+#   syncthing/     Syncthing's config, certificate and key (its device identity)
 #
 # Installed as /usr/local/bin/restic-pre-backup (root, 0755) and run as ExecStartPre= of
 # restic-backup.service and restic-b2-backup.service. A failure fails that night's run, so
@@ -16,6 +17,7 @@ OUT=/srv/data/host-state
 ACTUAL=/srv/data/actualbudget
 K3S_SERVER=/var/lib/rancher/k3s/server
 HERMES_HOME=/home/hermes/.hermes
+SYNCTHING=/home/yuandrk/.local/state/syncthing
 
 log() { printf 'restic-pre-backup: %s\n' "$*"; }
 
@@ -97,6 +99,14 @@ hermes() {
   log "hermes: copied, $n databases"
 }
 
+syncthing() {
+  local new=$OUT/.new-syncthing
+  begin syncthing
+  install -m 0600 "$SYNCTHING"/{config.xml,cert.pem,key.pem} "$new/" || return 1
+  publish syncthing || return 1
+  log "syncthing: config and keys"
+}
+
 command -v sqlite3 >/dev/null || { log "sqlite3 is not installed (apt install sqlite3)"; exit 1; }
 install -d -m 0700 "$OUT"
 
@@ -104,6 +114,7 @@ failed=()
 actualbudget || failed+=(actualbudget)
 k3s_server || failed+=(k3s-server)
 hermes || failed+=(hermes)
+syncthing || failed+=(syncthing)
 
 if [ "${#failed[@]}" -gt 0 ]; then
   log "failed: ${failed[*]}"
