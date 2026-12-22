@@ -50,7 +50,6 @@ Steps that need the owner's own accounts, or a person watching the result.
 
 ## Resources
 
-- [ ] k3s-worker3 memory overcommit: the Immich server limit is 8Gi, consider 6Gi
 - [ ] Add limits to the pods that have none: traefik, immich-valkey
 
 ## Cleanup
@@ -80,4 +79,3 @@ and [off-git.md](off-git.md) marks where each belongs with **Not recorded**.
 - Where the `aws-oidc` Terraform state and its `terraform.tfvars` live
 - Where the proxied catch-all `*.yuandrk.net` points
 - What the 1Password items `k3s-sudo` and `legacy-key-yuandrk (from k3s-worker3)` hold
-- Why PostgreSQL on k3s-worker3 is a native install

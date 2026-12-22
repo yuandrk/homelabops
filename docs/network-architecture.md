@@ -8,7 +8,7 @@ roles are in [its node table](architecture.md#nodes).
 
 | Network | Range | Notes |
 |---------|-------|-------|
-| Wired LAN | `10.10.0.0/24` | Unmanaged gigabit switch. Cluster traffic, NFS, PostgreSQL |
+| Wired LAN | `10.10.0.0/24` | Unmanaged gigabit switch. Cluster traffic, backups to k3s-worker1 |
 | Home Wi-Fi | `192.168.1.0/24` | Someone else's router, DHCP. Every node's internet access. Untrusted: the nodes drop new inbound connections from it ([below](#the-wi-fi-is-untrusted)) |
 | Tailnet | `100.64.0.0/10` | Only k3s-master is a member. It routes the tailnet into the wired LAN |
 | Pods | `10.42.0.0/16` | Flannel VXLAN, one `/24` per node |
@@ -41,7 +41,6 @@ its default route. Nothing is NATed between the two.
 | k3s-master | 2049 | NFS, Immich library export to `10.10.0.5` only | wired LAN |
 | k3s-master | 139, 445 | Samba, bound to `10.10.0.1` | wired LAN, tailnet |
 | k3s-master | 22000 | Syncthing | wired LAN, tailnet |
-| k3s-worker3 | 5432 | PostgreSQL, native. `pg_hba.conf` admits only the wired LAN and the pod network | wired LAN, pods |
 | any node | 30283 | Immich NodePort. Not reachable over Wi-Fi | wired LAN, tailnet |
 
 Host firewalls are described in [off-git.md](off-git.md#every-node).

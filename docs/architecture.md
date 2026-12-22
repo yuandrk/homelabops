@@ -27,7 +27,7 @@ holds what stays true from week to week; for what runs right now, ask the cluste
 | Node | Hardware | Network | Role |
 |------|----------|---------|------|
 | `k3s-master` | Intel i3-7100U, 16 GB, 1 TB NVMe (Crucial P3) | `10.10.0.1` wired, `192.168.1.223` Wi-Fi, `100.96.117.64` Tailscale | Control plane, important data under `/srv/data`, NFS server, Tailscale subnet router, restic, Hermes |
-| `k3s-worker3` | Intel i5-8265U, 16 GB, 512 GB NVMe, Intel UHD 620 + NVIDIA MX130 | `10.10.0.5` wired, `192.168.1.246` Wi-Fi | The heavy worker: Immich compute, the Hermes sandbox. Native PostgreSQL |
+| `k3s-worker3` | Intel i5-8265U, 16 GB, 512 GB NVMe, Intel UHD 620 + NVIDIA MX130 | `10.10.0.5` wired, `192.168.1.246` Wi-Fi | Being retired: only the Hermes sandbox is left. The old native PostgreSQL is stopped |
 | `k3s-worker1` | Raspberry Pi 4, 4 GB, 1 TB USB SSD | `10.10.0.2` wired, `192.168.1.137` Wi-Fi | Disposable: DaemonSets only, plus the local restic repository |
 
 The wired LAN is an unmanaged gigabit switch, and each node reaches the internet over its own
@@ -41,7 +41,7 @@ pod to the node where the volume was first created. These are pinned on purpose:
 
 | Workload | Node | Why |
 |----------|------|-----|
-| Immich server, machine learning, Valkey | k3s-worker3 | The server uses the Intel iGPU for hardware transcoding. The library comes over NFS from k3s-master |
+| Immich server, machine learning, PostgreSQL, Valkey | k3s-master | The library is a hostPath under `/srv/data`, and the server uses the Intel iGPU for hardware transcoding |
 | Fleet, its MySQL and Valkey | k3s-master | The Fleet image is amd64-only, MySQL sits on a `local-path` volume, and its nightly dump goes to `/srv/data` |
 | Hermes sandbox jobs and services | k3s-worker3 | The only node with real headroom |
 | Prometheus | k3s-master | Its `local-path` volume. Moved from k3s-worker3 in December 2026, with a fresh history |
@@ -91,16 +91,15 @@ deploy. See [gitops.md](gitops.md), [terraform-guide.md](terraform-guide.md) and
 ```mermaid
 flowchart LR
     subgraph master["k3s-master"]
-        data["/srv/data<br/>Immich library,<br/>copies of k3s and Hermes state"]
+        immich["immich-server"]
+        data["/srv/data<br/>Immich library and DB dumps,<br/>Fleet's DB dump,<br/>copies of k3s and Hermes state"]
         pvcs["local-path volumes<br/>Kite"]
+        dbs["local-path volumes<br/>PostgreSQL (Immich),<br/>MySQL (Fleet), Prometheus"]
         restic["restic<br/>systemd timers"]
     end
-    subgraph worker3["k3s-worker3"]
-        immich["immich-server"]
-        pg[("PostgreSQL<br/>Immich")]
-    end
-    immich -->|"NFS"| data
-    immich --> pg
+    immich --> data
+    immich --> dbs
+    dbs -->|"nightly dumps"| data
     data --> restic
     pvcs --> restic
     restic -->|"05:30, SFTP"| local[("k3s-worker1<br/>restic repository")]
@@ -116,6 +115,3 @@ What the backup leaves out is listed in [backup.md](backup.md#not-in-the-backup)
 | restic | k3s-master | A restore must not depend on a healthy cluster |
 | Tailscale | k3s-master | It is the way in when other things are broken |
 | Hermes agent and dashboard | k3s-master | The agent's control channel must keep working when the cluster does not |
-
-PostgreSQL on k3s-worker3 is a native install too, for a reason nobody recorded
-([TODO](TODO.md#unknowns)).

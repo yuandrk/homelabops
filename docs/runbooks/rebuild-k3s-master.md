@@ -186,5 +186,6 @@ flux resume kustomization apps          # scales the app back up
 - `flux get all -A`: everything `Ready`.
 - `https://photos.yuandrk.net` loads from outside, and a tailnet
   device reaches k3s-master at `100.96.117.64`.
-- Immich shows the library, which means worker3 mounted the NFS export.
+- Immich shows the library. Its database comes back from a dump, see
+  [the manifest](../../apps/immich/base/postgres.yaml) for the settings to add after the restore.
 - The next morning, `journalctl -u restic-backup -u restic-b2-backup` shows both runs succeeded.

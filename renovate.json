@@ -80,6 +80,11 @@
       "description": "Immich server, machine-learning and chart get their own PR: an Immich upgrade migrates its database, so it is rolled out and checked apart from the small app bumps. Must stay below the app-images rule to override its groupName.",
       "matchPackageNames": ["ghcr.io/immich-app/**"],
       "groupName": "immich"
+    },
+    {
+      "description": "Immich's PostgreSQL is upgraded by hand: a new major version needs a dump and restore, and the extension versions in the tag must fit the range Immich accepts.",
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "enabled": false
     }
   ]
 }

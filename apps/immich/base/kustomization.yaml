@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: apps
 resources:
   - helm-repo.yaml
+  - postgres.yaml
   - helm-release.yaml
   - pv.yaml
   - pvc.yaml

@@ -23,11 +23,11 @@ spec:
               - secretRef:
                   name: immich-credentials
 
-    # Library storage: static NFS volume on k3s-master (pv.yaml)
+    # Library storage: /srv/data/immich on k3s-master (pv.yaml)
     immich:
       persistence:
         library:
-          existingClaim: immich-library-v2
+          existingClaim: immich-library-v3
 
     # Valkey (Redis replacement)
     valkey:
@@ -36,7 +36,7 @@ spec:
         main:
           pod:
             nodeSelector:
-              kubernetes.io/hostname: k3s-worker3
+              kubernetes.io/hostname: k3s-master
           containers:
             main:
               image:
@@ -55,7 +55,7 @@ spec:
         main:
           pod:
             nodeSelector:
-              kubernetes.io/hostname: k3s-worker3
+              kubernetes.io/hostname: k3s-master
             # The Intel iGPU for QSV transcoding comes from the resource below. Immich is on the
             # internet, so it must not be privileged: a hole in it would be root on the node.
             securityContext:
@@ -75,6 +75,10 @@ spec:
                   value: "4"
                 - name: IMMICH_WORKERS_MICROSERVICES
                   value: "2"
+                # Overrides DB_HOSTNAME from the secret, which still names the old server on
+                # k3s-worker3 (postgres.yaml).
+                - name: DB_HOSTNAME
+                  value: immich-postgres
                 - name: REDIS_HOSTNAME
                   value: immich-valkey
                 - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
@@ -85,9 +89,9 @@ spec:
               resources:
                 requests:
                   cpu: 500m
-                  memory: 4Gi
+                  memory: 2Gi
                 limits:
-                  memory: 8Gi
+                  memory: 6Gi
                   # From infrastructure/intel-gpu-plugin.
                   gpu.intel.com/i915: 1
               probes:
@@ -104,7 +108,7 @@ spec:
         main:
           pod:
             nodeSelector:
-              kubernetes.io/hostname: k3s-worker3
+              kubernetes.io/hostname: k3s-master
           containers:
             main:
               image:
@@ -113,9 +117,9 @@ spec:
               resources:
                 requests:
                   cpu: 500m
-                  memory: 2Gi
+                  memory: 1Gi
                 limits:
-                  memory: 6Gi
+                  memory: 4Gi
       persistence:
         cache:
           enabled: true

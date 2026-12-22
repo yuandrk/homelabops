@@ -25,13 +25,14 @@ Two rules came out of it:
 
 | Data | Location on k3s-master | How the pod reaches it |
 |------|------------------------|------------------------|
-| Immich library: originals, uploads, Immich's own nightly DB dumps (`backups/`), thumbs, encoded video | `/srv/data/immich` | NFS. `immich-server` stays on k3s-worker3 for the Intel iGPU. Static PV `immich-library-master` in [apps/immich/base/pv.yaml](../apps/immich/base/pv.yaml) |
+| Immich library: originals, uploads, Immich's own nightly DB dumps (`backups/`), thumbs, encoded video | `/srv/data/immich` | hostPath. Static PV `immich-library-local` in [apps/immich/base/pv.yaml](../apps/immich/base/pv.yaml) |
 | ActualBudget (SQLite) | `/srv/data/actualbudget` | Not mounted: the app is [removed](decisions.md#removed-apps), its data is kept |
 | Kite | `/var/lib/rancher/k3s/storage/pvc-*` | local-path PVCs |
 | Database dumps taken by hand: before an upgrade that migrates a DB, or after an app is stopped (`pg_dump -Fc`, `mysqldump`) | `/srv/data/db-dumps/<app>/` (root, 0700) | Not mounted |
 | Consistent copies of live state, rewritten before each backup run: ActualBudget's SQLite files, the k3s datastore and join token, Hermes' home, Syncthing's config and keys | `/srv/data/host-state/` (root, 0700) | Not mounted ([below](#consistent-copies)) |
 
-The NFS export is host config outside git:
+The folder is also exported over NFS to k3s-worker3. Nothing mounts it since Immich moved to
+k3s-master; it goes when that node is wiped. The export is host config outside git:
 
 ```
 # /etc/exports.d/immich.exports on k3s-master
@@ -43,14 +44,15 @@ The NFS export is host config outside git:
 
 ## Not in the backup
 
-- The PostgreSQL on k3s-worker3. Immich's database is covered by Immich's own dumps in
-  `library/backups`.
-- The live files of Fleet's MySQL, and Prometheus' history. They are on k3s-master, under a path
-  restic does back up, so both units skip them with
-  `--exclude '/var/lib/rancher/k3s/storage/*_apps_data-fleet-mysql-*'` and
-  `--exclude '/var/lib/rancher/k3s/storage/*_monitoring_prometheus-*'`. Fleet's database is covered
-  by a nightly dump instead, `/srv/data/db-dumps/fleet/fleet-nightly.sql.gz`, written at 04:30 UTC by
-  the [fleet-mysql-dump CronJob](../apps/fleet/base/mysql-dump.yaml).
+- The live files of Immich's PostgreSQL and Fleet's MySQL, Prometheus' history, and the models
+  Immich's machine learning downloads. They are on
+  k3s-master, under a path restic does back up, so both units skip them with
+  `--exclude '/var/lib/rancher/k3s/storage/*_NAME-*'` for `apps_data-immich-postgres`,
+  `apps_data-fleet-mysql`, `monitoring_prometheus` and `apps_immich-machine-learning`
+  (this one without the last `-`). Dumps cover the two databases: Immich writes
+  its own at 02:00 UTC into the library's `backups/`, and the
+  [fleet-mysql-dump CronJob](../apps/fleet/base/mysql-dump.yaml) writes
+  `/srv/data/db-dumps/fleet/fleet-nightly.sql.gz` at 04:30 UTC.
 - Hermes' code, runtimes, caches, logs and its own backups under `~/.hermes`, which a reinstall
   or restic's history replace. Its config, keys, memory and kanban are copied
   ([below](#consistent-copies)).
