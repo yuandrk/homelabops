@@ -11,11 +11,24 @@ change would make a future reader ask "why on earth…?".
 - **Terraform runs from CI only, and AWS trusts GitHub through OIDC**, so CI holds no AWS keys.
   The `homelab` environment has no required reviewers, so it is not a gate either. The one-time
   stacks were applied from a laptop ([terraform-guide.md](terraform-guide.md)).
-- **Hermes runs outside k3s**, as user units on k3s-master, because the agent's control channel
+- **Hermes runs outside k3s**, as a system unit on k3s-master, because the agent's control channel
   must work when the cluster does not. Its dashboard is no longer published
   ([removed apps](#removed-apps)).
 
 ## Log
+
+### 2026-12-22 · Hermes runs as its own user
+
+It ran as `yuandrk`, whose sudo, docker and lxd groups and admin kubeconfig each amount to root
+on k3s-master and the cluster, backup keys included. An agent that reads web pages and messages
+should not hold that. Dropping `NOPASSWD` alone would have left the other three.
+
+- **A system unit, not a user unit**, so systemd can mount Hermes' home over `/home/yuandrk` and
+  no path in its config, venvs or tools had to change.
+- **The vault is id-mapped, not shared through ACLs**, which would change file modes and make
+  Syncthing copy them to the other devices.
+- **Cost:** Hermes can no longer restart services or fix the host; it reads the journal and the
+  cluster and reports.
 
 ### 2026-11-28 · Live state is copied under /srv/data before each backup
 
@@ -141,8 +154,8 @@ a Terraform entry, an internal one only an Ingress host, and no DNS server is in
 - **Every Job waits for its NetworkPolicy.** A short Job was measured running unfiltered before
   kube-router programmed its firewall, so an init container holds the workload until a
   connection the policy must block actually fails.
-- **Cost:** no gVisor or Kata, so the kernel is shared, and Hermes can still read the admin
-  kubeconfig on the host.
+- **Cost:** no gVisor or Kata, so the kernel is shared, and Hermes could still read the admin
+  kubeconfig on the host (until [2026-12-22](#2026-12-22--hermes-runs-as-its-own-user)).
 - `6733880`, `f1c27d2`, [hermes-sandbox.md](hermes-sandbox.md)
 
 ### 2026-08-14 · Fleet's MySQL and Valkey as plain manifests

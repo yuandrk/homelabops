@@ -1,0 +1,48 @@
+# Hermes as its own unprivileged user. Its home is mounted over /home/yuandrk inside this unit
+# only: Hermes' config, venvs and tools hold absolute paths, and the owner's real home
+# (admin kubeconfig, SSH keys, B2 key of the vault) disappears from its view.
+[Unit]
+Description=Hermes Agent Gateway - Messaging Platform Integration
+After=network-online.target home-hermes-vault-my_own.mount
+Wants=network-online.target
+Requires=home-hermes-vault-my_own.mount
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+SupplementaryGroups=systemd-journal
+BindPaths=/home/hermes:/home/yuandrk
+InaccessiblePaths=/srv/data /srv/share
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=no
+PrivateTmp=yes
+Delegate=yes
+RuntimeDirectory=hermes
+RuntimeDirectoryMode=0700
+WorkingDirectory=/home/yuandrk/.hermes
+Environment="PATH=/home/yuandrk/.hermes/hermes-agent/node_modules/.bin:/home/yuandrk/.hermes/node/bin:/home/yuandrk/.hermes/tools/node-26.15.1-linux-x64/bin:/home/yuandrk/.hermes/tools/npm-12.2.2-linux-x64/bin:/home/yuandrk/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="HOME=/home/yuandrk"
+Environment="HERMES_HOME=/home/yuandrk/.hermes"
+Environment="HERMES_SUPERVISED_CHILD=1"
+Environment="XDG_RUNTIME_DIR=/run/hermes"
+ExecStart="/home/yuandrk/.hermes/hermes-agent/.hermes/bin/hermes" "gateway" "run"
+ExecReload=/bin/kill -USR1 $MAINPID
+ExecStop=-"/home/yuandrk/.hermes/hermes-agent/.hermes/bin/hermes" "--run-module" "gateway.systemd_stop_mark"
+ExecStopPost=-"/home/yuandrk/.hermes/hermes-agent/.hermes/bin/hermes" "--run-module" "gateway.cgroup_cleanup"
+Restart=always
+RestartSec=5
+RestartForceExitStatus=75
+SuccessExitStatus=75
+RestartPreventExitStatus=78
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=210
+
+[Install]
+WantedBy=multi-user.target

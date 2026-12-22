@@ -23,7 +23,7 @@ state (apps, groups, assignments, policies) is Terraform in
 | Fleet, `fleet.yuandrk.net` | Okta SAML, also from the Okta dashboard tile ([okta-gitops runbook](https://github.com/yuandrk/okta-gitops/blob/main/docs/runbook.md#sign-in-to-fleet-with-okta)) | Okta: assignment to group `IT`; Fleet signs in its existing user with that email | A local admin with password login, password in 1Password |
 | Immich, ActualBudget | Each app's own login | Whatever is set in the app's UI, which is not in git | |
 | SSH to the nodes | Keys only, on the [ports listed here](network-architecture.md#listening-ports) | `yuandrk`, who can then sudo without a password | |
-| Admin kubeconfig | `/etc/rancher/k3s/k3s.yaml` on k3s-master (root-only), copied to `~/.kube/config` | `system:masters`, readable by anything running as `yuandrk`, Hermes included ([hermes-sandbox.md](hermes-sandbox.md#what-this-is-and-is-not)) | |
+| Admin kubeconfig | `/etc/rancher/k3s/k3s.yaml` on k3s-master (root-only), copied to `~/.kube/config` | `system:masters`, readable by anything running as `yuandrk`. Hermes has [its own user](hermes-sandbox.md#what-this-is-and-is-not) and cannot read it | |
 
 k3s's bundled `kubectl` reads `/etc/rancher/k3s/k3s.yaml` whenever `KUBECONFIG` is unset, even
 when `~/.kube/config` exists. As `yuandrk` that file is unreadable, so anything that does not

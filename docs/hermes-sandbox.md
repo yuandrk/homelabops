@@ -13,10 +13,10 @@ host path, reach the home LAN, exhaust the node's RAM, or outlive its TTL.
 containers share the node kernel. It is fine for "a package of unknown quality", not for a
 targeted exploit; that needs a separate VM.
 
-Hermes also runs as `yuandrk`, whose `~/.kube/config` is a copy of the admin kubeconfig
-(`system:masters`) and who can sudo without a password. The scoped kubeconfig below is the
-*preferred* path, not a technical barrier. Making it one needs a separate uid and unit, which is
-deliberately out of scope for now.
+On the host, Hermes runs as its own user `hermes`, without sudo, docker or the admin kubeconfig
+([off-git.md](off-git.md#k3s-master), [why](decisions.md#2026-12-22--hermes-runs-as-its-own-user)).
+Its default `~/.kube/config` is `hermes-viewer`: read-only on the whole cluster, without Secrets.
+The account below is the only one it can change anything with.
 
 ## Access
 
@@ -24,7 +24,7 @@ deliberately out of scope for now.
 |---|---|
 | Namespace | `hermes-sandbox` |
 | ServiceAccount | `hermes-runner` |
-| Kubeconfig | `~/.hermes/kube-sandbox.conf` on k3s-master (mode 0600). No copy is kept: regenerate it as below |
+| Kubeconfig | `/home/hermes/.hermes/kube-sandbox.conf` on k3s-master (mode 0600). No copy is kept: regenerate it as below |
 
 The account can create and delete pods, Jobs, ConfigMaps and Services in this namespace, read
 logs and events, and `exec` into pods. It **cannot** read Secrets, create PVCs, or see anything
