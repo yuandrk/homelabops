@@ -232,6 +232,7 @@ of this login.
 
 | Date | App | Why | Left behind |
 |------|-----|-----|-------------|
+| 2026-12-22 | ActualBudget (`budget.yuandrk.net`) | Not used any more | its data in `/srv/data/actualbudget`, still backed up ([TODO](TODO.md)) |
 | 2026-11-28 | Hermes dashboard (`hermes.yuandrk.net`) | Not used; its Okta app was deleted in okta-gitops on 2026-10-18, which left a public hostname with no working login. The agent itself stays | `dashboard.oauth` in `~/.hermes/config.yaml` ([TODO](TODO.md#by-hand)); the host unit `hermes-dashboard.service` was disabled and the vault item archived. The routing it needed (selector-less Service, `X-Forwarded-Proto` middleware) is in git history before this removal |
 | 2026-11-28 | n8n | Scaled to zero since 2026-10-17 and not missed; its traffic was mostly the n8n MCP connector listing its tools | the final `pg_dump` in `/srv/data/db-dumps/n8n/`, kept on purpose; until cleaned up, the GitHub webhook ([TODO](TODO.md#by-hand)) |
 | 2026-10-17 | qBittorrent | Not wanted; 0 web UI requests in 14 days | nothing (its 19 GB of downloads in `/srv/media` were deleted the same day) |

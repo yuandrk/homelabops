@@ -21,7 +21,7 @@ state (apps, groups, assignments, policies) is Terraform in
 | Kite, `kite.yuandrk.net` | Okta OIDC, Web app, `client_secret_post`, callback `/api/auth/callback` | Okta: assignment to group `IT`. Kite gives the admin role from the `groups` claim and by email. Its OAuth, RBAC and super-user settings come from the `kite-config` ConfigMap, so the UI shows them read-only: change them in git | Local `admin`, password in `kite-credentials` |
 | Grafana, `grafana.yuandrk.net` | Local login | `grafana-admin-credentials` | The same login |
 | Fleet, `fleet.yuandrk.net` | Okta SAML, also from the Okta dashboard tile ([okta-gitops runbook](https://github.com/yuandrk/okta-gitops/blob/main/docs/runbook.md#sign-in-to-fleet-with-okta)) | Okta: assignment to group `IT`; Fleet signs in its existing user with that email | A local admin with password login, password in 1Password |
-| Immich, ActualBudget | Each app's own login | Whatever is set in the app's UI, which is not in git | |
+| Immich | Its own login | Whatever is set in the app's UI, which is not in git | |
 | SSH to the nodes | Keys only, on the [ports listed here](network-architecture.md#listening-ports) | `yuandrk`, who can then sudo without a password | |
 | Admin kubeconfig | `/etc/rancher/k3s/k3s.yaml` on k3s-master (root-only), copied to `~/.kube/config` | `system:masters`, readable by anything running as `yuandrk`. Hermes has [its own user](hermes-sandbox.md#what-this-is-and-is-not) and cannot read it | |
 

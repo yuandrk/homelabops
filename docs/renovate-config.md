@@ -30,9 +30,8 @@ care:
 Mondays before 06:00 Europe/London, at most three open, with a Dependency Dashboard issue. They
 are grouped so that one failing chart cannot block the rest: `app-images`, `app-helm-charts`,
 `infra-images`, `infra-helm-charts`, `terraform-cloudflare`, and `immich`, whose server, machine
-learning and chart arrive together because an Immich upgrade migrates its database. Only patch
-updates of `actualbudget/actual-server` automerge. Vulnerability alerts raise PRs outside the
-schedule.
+learning and chart arrive together because an Immich upgrade migrates its database. Nothing
+automerges. Vulnerability alerts raise PRs outside the schedule.
 
 ## Traps
 
