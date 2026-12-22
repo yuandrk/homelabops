@@ -78,6 +78,7 @@ Write the config before k3s first starts:
 # /etc/rancher/k3s/config.yaml
 node-ip: 10.10.0.1
 node-external-ip: 192.168.1.223
+advertise-address: 10.10.0.1    # else k3s hands out the Wi-Fi address, which wifi-guard blocks
 flannel-iface: enp0s31f6        # the wired interface; new hardware may name it differently
 tls-san:
   - 10.10.0.1
@@ -85,6 +86,9 @@ tls-san:
   - 100.96.117.64
 resolv-conf: /etc/k3s-resolv.conf
 ```
+
+On the current k3s-master `advertise-address` is in `config.yaml.d/advertise.yaml`. Without it the
+workers lose the API (`10.43.0.1`, `kubectl logs` and `exec`) as soon as k3s restarts.
 
 Keep memory back for the host (Hermes, NFS, Tailscale) and for k3s itself, so that pods cannot
 starve the control plane:
