@@ -56,11 +56,8 @@ spec:
           pod:
             nodeSelector:
               kubernetes.io/hostname: k3s-worker3
-            # The Intel iGPU for QSV transcoding, as a single device: containerd takes it from
-            # /etc/cdi/intel-igpu.yaml on the node (docs/off-git.md). Immich is on the internet,
-            # so it must not be privileged, which would make a hole in it root on the node.
-            annotations:
-              cdi.k8s.io/immich: intel.com/gpu=igpu
+            # The Intel iGPU for QSV transcoding comes from the resource below. Immich is on the
+            # internet, so it must not be privileged: a hole in it would be root on the node.
             securityContext:
               supplementalGroups:
                 - 993   # render group (host GID for /dev/dri/renderD128)
@@ -91,6 +88,8 @@ spec:
                   memory: 4Gi
                 limits:
                   memory: 8Gi
+                  # From infrastructure/intel-gpu-plugin.
+                  gpu.intel.com/i915: 1
               probes:
                 startup:
                   enabled: true
