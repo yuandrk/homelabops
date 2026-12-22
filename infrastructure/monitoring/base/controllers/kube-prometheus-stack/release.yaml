@@ -193,7 +193,7 @@ spec:
       serviceMonitor:
         selfMonitor: false
       prometheusSpec:
-        # A year of history for App Usage. The size cap guards k3s-worker3's disk, because
+        # A year of history for App Usage. The size cap guards k3s-master's disk, because
         # local-path does not enforce the volume size.
         retention: 365d
         retentionSize: 9GiB
@@ -235,9 +235,9 @@ spec:
               - source_labels: [__name__]
                 regex: 'traefik_service_(requests_total|responses_bytes_total)'
                 action: keep
-        # Schedule on amd64 nodes with more RAM (k3s-master or k3s-worker3)
+        # Its local-path volume pins it to a node anyway: k3s-worker3 is being retired
         nodeSelector:
-          kubernetes.io/arch: amd64
+          kubernetes.io/hostname: k3s-master
     prometheusOperator:
       serviceMonitor:
         selfMonitor: false
