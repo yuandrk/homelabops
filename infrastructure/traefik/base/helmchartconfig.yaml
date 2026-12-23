@@ -1,0 +1,16 @@
+# k3s installs Traefik from its own HelmChart; these values are merged over it.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+spec:
+  valuesContent: |-
+    # k3s sets system-cluster-critical, which leaves Traefik among the first processes the kernel
+    # kills when k3s-master runs out of memory. Only node-critical pods are exempt.
+    priorityClassName: system-node-critical
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        memory: 512Mi

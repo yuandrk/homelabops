@@ -43,6 +43,13 @@ spec:
                 repository: docker.io/valkey/valkey
                 # Full version on purpose: the short 9.2-alpine tag pointed at 9.2.0-rc1.
                 tag: 9.2.2-alpine
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  # Room for the job queue of a large import, which lives only here.
+                  memory: 512Mi
       persistence:
         data:
           enabled: true
@@ -71,10 +78,6 @@ spec:
                 - secretRef:
                     name: immich-credentials
               env:
-                - name: IMMICH_WORKERS_API
-                  value: "4"
-                - name: IMMICH_WORKERS_MICROSERVICES
-                  value: "2"
                 # Overrides DB_HOSTNAME from the secret, which still names the old server.
                 - name: DB_HOSTNAME
                   value: immich-postgres

@@ -114,8 +114,8 @@ the Flux Cluster Stats dashboard.
 ## Is an app still used?
 
 Answer it with data before removing an app. Traefik counts requests per service and Prometheus
-scrapes it; k3s's bundled Traefik serves those metrics by default (port `metrics`), so no
-`HelmChartConfig` is needed. The dashboard **App Usage (Traefik)** (uid `app-usage`, default range 14 days) shows
+scrapes it; k3s's bundled Traefik serves those metrics by default (port `metrics`), so its
+`HelmChartConfig` needs nothing for them. The dashboard **App Usage (Traefik)** (uid `app-usage`, default range 14 days) shows
 requests per service, the idle ones, the request rate and the response bytes. From a shell:
 
 ```bash

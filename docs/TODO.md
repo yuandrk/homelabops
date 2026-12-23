@@ -52,10 +52,6 @@ Steps that need the owner's own accounts, or a person watching the result.
       a record of its own now ends in a Cloudflare 522
       ([network-architecture.md](network-architecture.md#split-horizon-without-a-dns-server))
 
-## Resources
-
-- [ ] Add limits to the pods that have none: traefik, immich-valkey
-
 ## Cleanup
 
 - [ ] Every node: drop the per-link DNS server `10.10.0.1` from the wired link in netplan.

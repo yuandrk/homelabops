@@ -26,6 +26,9 @@ spec:
   # cannot select an undeclared port: the operator emits a `keep` action on
   # __meta_kubernetes_pod_container_port_number, which matches nothing and yields zero targets.
   # The chart exposes no values knob for ports, so patch one in after rendering.
+  #
+  # Nor one for the priority class, and it ignores `resources`. Node-critical pods are exempt when
+  # the kernel kills processes for memory; without the tunnel every public site is down.
   postRenderers:
     - kustomize:
         patches:
@@ -39,6 +42,17 @@ spec:
                   - name: metrics
                     containerPort: 2000
                     protocol: TCP
+              - op: add
+                path: /spec/template/spec/priorityClassName
+                value: system-node-critical
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests:
+                    cpu: 50m
+                    memory: 64Mi
+                  limits:
+                    memory: 256Mi
   valuesFrom:
     - kind: Secret
       name: cloudflared-token
