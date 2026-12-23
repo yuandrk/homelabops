@@ -225,7 +225,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
-              cpu: 100m
+              cpu: 500m
               memory: 128Mi
       volumes:
         - name: config

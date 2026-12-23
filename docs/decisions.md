@@ -17,6 +17,14 @@ change would make a future reader ask "why on earth…?".
 
 ## Log
 
+### 2026-12-23 · Traefik and cloudflared are node-critical
+
+Since k3s-worker3 retired, everything shares k3s-master's memory. When a node runs out, the kernel
+starts with pods that request little, and Traefik and cloudflared stood near the front although
+every site depends on them. A request of their real size barely moves them, while
+`system-node-critical` exempts them, as it does for metrics-server. Memory limits keep a leak in
+either one from taking the node down. Grafana and Immich's Valkey got requests and limits only.
+
 ### 2026-12-22 · k3s-worker3 retired
 
 The owner no longer wanted to keep the laptop running. Everything it ran fits on k3s-master.

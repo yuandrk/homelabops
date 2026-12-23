@@ -6,3 +6,4 @@ resources:
 - monitoring/base
 - hermes-viewer/base
 - intel-gpu-plugin/base
+- traefik/base
