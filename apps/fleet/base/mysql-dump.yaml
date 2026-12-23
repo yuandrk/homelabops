@@ -40,6 +40,12 @@ spec:
                 - |
                   umask 077
                   cd /dumps
+                  # The network policy refuses a new pod for its first moments, and every retry of the
+                  # Job is a new pod. mysqldump reports the error if this never succeeds.
+                  for _ in {1..30}; do
+                    mysqladmin -h fleet-mysql -u fleet --connect-timeout=2 ping && break
+                    sleep 1
+                  done
                   mysqldump -h fleet-mysql -u fleet --single-transaction --no-tablespaces \
                     --triggers --set-gtid-purged=OFF --databases fleet | gzip > .fleet-nightly.tmp
                   gzip -dc .fleet-nightly.tmp | tail -1 | grep -q '^-- Dump completed'

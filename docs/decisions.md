@@ -17,6 +17,19 @@ change would make a future reader ask "why on earth…?".
 
 ## Log
 
+### 2026-12-23 · Pods in `apps` refuse connections by default
+
+Any pod could reach every database, and Kite, whose account is cluster-admin. Now each pod accepts
+only the clients listed in [network-policies.yaml](../apps/network-policies.yaml): the databases
+their own app, Kite and Fleet only Traefik. Immich's server stays open to all, because its NodePort
+brings in clients with their own addresses.
+
+- **Incoming only.** Limits on outgoing traffic would need the addresses that Immich, Fleet and
+  Kite call outside, for little gain here.
+- **Cost:** kube-router needs a moment to learn a new pod's address and refuses it until then. In a
+  throwaway k3s the nightly Fleet dump failed its first try and sometimes all three, so it now waits
+  for the database first. Fleet retries on its own.
+
 ### 2026-12-23 · Traefik and cloudflared are node-critical
 
 Since k3s-worker3 retired, everything shares k3s-master's memory. When a node runs out, the kernel

@@ -49,7 +49,8 @@ components, set the image tag per component, not at the top level.
 Check its traffic first ([monitoring](monitoring.md#is-an-app-still-used)). Then, in one commit
 where possible:
 
-- [ ] `apps/<app>/` and its line in `apps/kustomization.yaml`
+- [ ] `apps/<app>/`, its line in `apps/kustomization.yaml` and its policies in
+      `apps/network-policies.yaml`
 - [ ] its `OnePasswordItem` and its line in `clusters/prod/secrets/kustomization.yaml`, in the
       **same** commit ([why](secrets.md#removing-a-secret))
 - [ ] its entry in `local.tunnel_services`, if it was public
@@ -63,6 +64,10 @@ After the merge, Flux prunes the Deployment, Service, Ingress and PVCs. These yo
 
 ## Traps in this repo
 
+- **Pods in `apps` refuse connections by default.** A new app, or a new client of a database, needs
+  a policy in [network-policies.yaml](../apps/network-policies.yaml). Even an allowed pod is refused
+  for its first moments, so a Job there has to retry its first connection
+  ([why](decisions.md#2026-12-23--pods-in-apps-refuse-connections-by-default)).
 - **An empty or commented-out `kustomization.yaml` breaks the whole Kustomization**, not just
   that app. Remove the directory and its reference instead.
 - **Heavy Helm installs can outlive the default 5-minute timeout.** Set `spec.timeout` on the

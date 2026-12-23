@@ -24,6 +24,8 @@ Steps:
    - `kustomization.yaml` — `resources:` listing the files created, plus `commonLabels: { app: $1 }`.
 3. Register the app in `apps/kustomization.yaml` by adding `- $1/base` to the `resources:` list
    (keep alphabetical-ish ordering consistent with the file).
+   Then add a NetworkPolicy for it to `apps/network-policies.yaml`, like Kite's: the namespace
+   refuses every connection that no policy allows.
 4. Validate locally (no cluster contact):
    ```bash
    kubectl kustomize apps/$1/base
