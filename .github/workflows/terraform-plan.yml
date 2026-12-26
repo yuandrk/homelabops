@@ -58,14 +58,8 @@ jobs:
         working-directory: terraform/live/homelab/cloudflare
         run: terraform plan -no-color -out=plan.tfplan
 
-      - name: Upload plan artifact
-        if: steps.plan.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: plan-cloudflare
-          path: terraform/live/homelab/cloudflare/plan.tfplan
-          retention-days: 5
-
+      # Never upload plan.tfplan: a saved plan holds the input variables in cleartext, and anyone
+      # signed in to GitHub can download the artifacts of a public repository.
       - name: Comment PR with plan summary
         if: github.event_name == 'pull_request' && steps.plan.outcome == 'success'
         uses: actions/github-script@v7
@@ -80,5 +74,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `### Terraform Plan: \`cloudflare\`\n\n<details><summary>Show Plan Output</summary>\n\n\`\`\`terraform\n${truncated}\n\`\`\`\n</details>\n\n**Artifact:** \`plan-cloudflare\``
+              body: `### Terraform Plan: \`cloudflare\`\n\n<details><summary>Show Plan Output</summary>\n\n\`\`\`terraform\n${truncated}\n\`\`\`\n</details>`
             });
