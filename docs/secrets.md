@@ -67,7 +67,8 @@ Next to a few items unrelated to the homelab, the vault holds:
 - `ntfy`: the ntfy.sh topic, random, and Alertmanager's URL for it, which ends in
   `?tpl=yes&t=%7B%7B.title%7D%7D&m=%7B%7B.message%7D%7D&p=%7B%7B.priority%7D%7D`. Alertmanager
   reads `url` through the Secret `ntfy`; the ntfy app on the phone subscribes to `topic`
-  ([monitoring.md](monitoring.md#alerts)).
+  ([monitoring.md](monitoring.md#alerts)). `topic` was also copied into
+  `/etc/smartmontools/ntfy.env` on k3s-master, so a new one has to be copied there again.
 - `k3s-sudo` and `legacy-key-yuandrk (from k3s-worker3)`: what they
   hold is not recorded ([TODO](TODO.md#unknowns)).
 

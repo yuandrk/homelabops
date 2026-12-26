@@ -28,6 +28,7 @@ collects them from the live hosts. Leftovers waiting to be deleted are in
 | Admin kubeconfig copy | `~/.kube/config`, a copy of `k3s.yaml` (`system:masters`). k3s's `kubectl` uses it only when `KUBECONFIG` points at it ([access.md](access.md#login-surfaces)) | regenerated from the server |
 | Samba | `smbd`, `nmbd` and `samba-ad-dc` are disabled since 2026-12-22: nobody used the one share, `/srv/share`. The folder is still there and is [not backed up](TODO.md#unknowns) | `systemctl enable --now smbd nmbd` brings it back |
 | Syncthing | user unit `syncthing.service`, listening on `*:22000`. Syncs `~/vault/my_own` (the Obsidian vault) with the Mac, staggered versions. Its web UI has no password, so it listens only on the socket `~/.local/state/syncthing/gui.sock` (0600): on a TCP port the `hermes` user could steer it and act as `yuandrk` | `ssh -L 8384:/home/yuandrk/.local/state/syncthing/gui.sock k3s-master`, then `http://localhost:8384`. Config and keys: [nightly copy](backup.md#consistent-copies) |
+| Disk warnings: the smartd hook that pushes to ntfy ([monitoring.md](monitoring.md#alerts)) and its topic | `/etc/smartmontools/run.d/20ntfy`, `/etc/smartmontools/ntfy.env` (root, 0600). Ubuntu's own `10mail` next to it fails on every warning for lack of `mail`, which is harmless | git: [smartd-ntfy.sh](runbooks/smartd-ntfy.sh). The topic is in 1Password |
 | Obsidian vault backup | user units `vault-backup.*`, key in `~/.restic-env` | goes to B2 bucket `obsidian-backup-yuandrk` |
 
 ## Every node
