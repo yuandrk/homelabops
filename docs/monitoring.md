@@ -70,6 +70,11 @@ sends each alert with an `area` label to both:
 healthchecks.io also pushes `watchdog` and the restic checks to the same ntfy topic. The `alerts-*`
 checks do not, because Alertmanager already pushes those with their text.
 
+One push skips Alertmanager: `smartd` on k3s-master reports trouble with the NVMe disk straight to
+the topic, through a [hook](runbooks/smartd-ntfy.sh) that takes the place of the mail program the
+host does not have. It has no email and no check on healthchecks.io. k3s-worker1's disk is not
+covered.
+
 The rules are in [alert-rules.yaml](../infrastructure/monitoring/base/configs/alert-rules.yaml),
 the routes in the kube-prometheus-stack HelmRelease, and the URLs in the 1Password items
 `healthchecks` and `ntfy`, which reach Alertmanager as Secrets of the same names.
